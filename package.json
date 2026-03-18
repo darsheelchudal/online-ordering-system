@@ -1,21 +1,15 @@
 {
   "name": "online-ordering-system",
   "version": "1.0.0",
-  "description": "This is the project based on express.js that is used for an online ordering system",
-  "main": "dist/index.js",
+  "main": "server.js",
   "scripts": {
-    "build": "tsc",
-    "start": "node server.js"
+    "test": "echo \"Error: no test specified\" && exit 1"
   },
-  "devDependencies": {
-    "typescript": "^5.5.3"
-  },
-  "private": true,
   "author": "Darsheel Chudal",
   "license": "ISC",
+  "description": "",
   "dependencies": {
-    "cors": "^2.8.6",
-    "dotenv": "^17.3.1",
-    "express": "^5.2.1"
+    "express": "^5.2.1",
+    "nodemon": "^3.1.14"
   }
 }
