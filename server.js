@@ -1,5 +1,6 @@
 const express = require("express");
 
+// This creates your server application instance
 const app = express();
 
 // A route handler (callback), it means it is even based callback which executes when someone comes to / url.
