@@ -1,0 +1,13 @@
+const express = require("express");
+
+const app = express();
+
+// A route handler (callback), it means it is even based callback which executes when someone comes to / url.
+app.get("/", (req, res) => {
+  res.send("Hello.");
+});
+
+// Callback function that runs when the server is ready to run at PORT 8000
+app.listen(8000, () => {
+  console.log("Server is running at PORT : 8000");
+});
