@@ -18,28 +18,21 @@ app.get("/", (req, res) => {
   res.send("Hello.");
 });
 
-/* 7. HTTP METHOD EXPLANATIONS (Commented out):
- */
+app.post("/", (req, res) => {
+  res.send("POST request.");
+});
 
-// POST: Used to "Create" or send new data to the server (e.g., submitting a signup form)
-// app.post("/", (req, res) => {
-//   res.send("POST request.");
-// });
+app.put("/", (req, res) => {
+  res.send("PUT(Full Update) request");
+});
 
-// PUT: Used to "Replace" or fully update an existing resource with new data
-// app.put("/", (req, res) => {
-//   res.send("PUT(Full Update) request");
-// });
+app.patch("/", (req, res) => {
+  res.send("PATCH(Partial Update) request");
+});
 
-// PATCH: Used to "Modify" or partially update a specific part of an existing resource
-// app.patch("/", (req, res) => {
-//   res.send("PATCH(Partial Update) request");
-// });
-
-// DELETE: Used to "Remove" a specific resource from the server
-// app.delete("/", (req, res) => {
-//   res.send("DELETE request");
-// });
+app.delete("/", (req, res) => {
+  res.send("DELETE request");
+});
 
 // 8. Start the server and tell it to "listen" for incoming connections on Port 8000
 // The arrow function is a 'callback' that runs only once the server is successfully up and running
