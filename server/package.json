@@ -1,15 +1,16 @@
 {
-  "name": "online-ordering-system",
+  "name": "server",
   "version": "1.0.0",
-  "main": "server.js",
+  "description": "",
+  "main": "index.js",
   "scripts": {
     "dev": "nodemon src/server.js",
-    "start": "node src/server.js",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
-  "author": "Darsheel Chudal",
+  "keywords": [],
+  "author": "",
   "license": "ISC",
-  "description": "",
+  "packageManager": "pnpm@10.26.1",
   "dependencies": {
     "express": "^5.2.1",
     "oracledb": "^6.10.0"
