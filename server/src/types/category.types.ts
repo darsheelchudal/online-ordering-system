@@ -6,6 +6,7 @@ export interface Category {
   updated_at: Date;
 }
 
+// Data Transfer Object.
 export interface CreateCategoryDTO {
   name: string;
   description?: string;

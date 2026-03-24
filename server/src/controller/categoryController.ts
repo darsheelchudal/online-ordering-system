@@ -5,48 +5,49 @@ import {
   updateCategoryService,
   deleteCategoryService,
 } from "../service/categoryService.js";
+import { type Request, type Response } from "express";
 
-const getAllCategoriesController = async (req, res) => {
+const getAllCategoriesController = async (req: Request, res: Response) => {
   try {
     const categories = await getAllCategoriesService();
     res.json(categories);
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    res.status(500).json({ error: (err as Error).message });
   }
 };
-const getCategoryByIdController = async (req, res) => {
+const getCategoryByIdController = async (req: Request, res: Response) => {
   try {
-    const category = await getCategoryByIdService(req.params.id);
+    const category = await getCategoryByIdService(Number(req.params.id));
     if (!category) {
       return res.status(404).json({ error: "Category Not Found" });
     }
     res.json(category);
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    res.status(500).json({ error: (err as Error).message });
   }
 };
-const createCategoryController = () => {
+const createCategoryController = (req: Request, res: Response) => {
   try {
     const category = createCategoryService(req.body);
     res.json(category);
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    res.status(500).json({ error: (err as Error).message });
   }
 };
-const updateCategoryController = (req, res) => {
+const updateCategoryController = (req: Request, res: Response) => {
   try {
-    const category = updateCategoryService(req.params.id, req.body);
+    const category = updateCategoryService(Number(req.params.id), req.body);
     res.json(category);
   } catch (err) {
-    res.status(400).json({ error: err.message });
+    res.status(400).json({ error: (err as Error).message });
   }
 };
-const deleteCategoryController = (req, res) => {
+const deleteCategoryController = async (req: Request, res: Response) => {
   try {
-    const category = await deleteCategoryService(req.params.id);
+    const category = await deleteCategoryService(Number(req.params.id));
     res.json(category);
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    res.status(500).json({ error: (err as Error).message });
   }
 };
 
