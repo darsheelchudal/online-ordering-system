@@ -1,23 +1,28 @@
 {
-  "name": "online-ordering-system",
+  "name": "server",
   "version": "1.0.0",
-  "description": "This is the project based on express.js that is used for an online ordering system",
-  "main": "dist/index.js",
+  "description": "",
+  "main": "src/server.ts",
   "scripts": {
-    "build": "tsc",
-    "start": "node server.js",
-    "dev": "node server.js"
+    "dev": "tsx watch src/server.ts",
+    "test": ""
+  },
+  "type": "module",
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "packageManager": "pnpm@10.26.1",
+  "dependencies": {
+    "express": "^5.2.1",
+    "pg": "^8.20.0"
   },
   "devDependencies": {
-    "typescript": "^5.5.3"
-  },
-  "private": true,
-  "author": "Darsheel Chudal",
-  "license": "ISC",
-  "dependencies": {
-    "cors": "^2.8.6",
-    "dotenv": "^17.3.1",
-    "express": "^5.2.1",
-    "oracledb": "^6.10.0"
+    "@types/express": "^5.0.6",
+    "@types/node": "^25.5.0",
+    "@types/pg": "^8.20.0",
+    "nodemon": "^3.1.14",
+    "ts-node": "^10.9.2",
+    "tsx": "^4.21.0",
+    "typescript": "^5.9.3"
   }
 }
