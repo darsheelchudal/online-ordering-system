@@ -1,0 +1,46 @@
+import { pool } from "../config/dbConnection.js";
+
+const getAllCategories = async () => {
+  const result = await pool.query(
+    "SELECT * FROM category ORDER BY category_id",
+  );
+  return result.rows;
+};
+
+// Get category by ID
+const getCategoryById = async (id) => {
+  const result = await pool.query(
+    "SELECT * FROM category WHERE category_id = $1",
+    [id],
+  );
+  return result.rows[0];
+};
+
+// Create a new category
+const createCategory = async ({ name, description }) => {
+  const result = await pool.query(
+    "INSERT INTO category (name, description) VALUES ($1, $2) RETURNING *",
+    [name, description],
+  );
+  return result.rows[0];
+};
+
+// Update the Category
+const updateCategory = async (id, { name, description }) => {
+  const result = await pool.query(
+    "UPDATE category SET name=$1, description=$2, updated_at = NOW() WHERE category_id=$3 RETURNING *",
+    [name, description, id],
+  );
+  return result.rows[0];
+};
+
+// Delete the Category
+const deleteCategory = async (id) => {
+  const result = await pool.query(
+    "DELETE FROM category WHERE category_id=$1 RETURNING *",
+    [id],
+  );
+  return result.rows[0];
+};
+
+export { getAllCategories, getCategoryById, createCategory };
