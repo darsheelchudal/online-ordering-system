@@ -1,20 +1,13 @@
-const oracledb = require("oracledb");
+import pg from "pg";
 
-const dbConfig = {
-  username: "ims_user",
+const { Pool } = pg;
+
+const pool = new Pool({
+  user: "ims_user",
+  host: "localhost",
+  database: "ims_db",
   password: "darsheel",
-  connectionString: "localhost:1521/XE",
-};
+  port: 5432,
+});
 
-const getConnection = async () => {
-  try {
-    const connection = await oracledb.getConnection(dbConfig);
-    console.log("Connected to Oracle Database. ");
-    return connection;
-  } catch (err) {
-    console.log("DB connection error. ", err);
-    throw err;
-  }
-};
-
-export {getConnection};
+export { pool };
