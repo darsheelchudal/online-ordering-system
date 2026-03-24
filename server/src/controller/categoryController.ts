@@ -10,7 +10,7 @@ import { type Request, type Response } from "express";
 const getAllCategoriesController = async (req: Request, res: Response) => {
   try {
     const categories = await getAllCategoriesService();
-    res.json(categories);
+    res.status(200).json(categories);
   } catch (err) {
     res.status(500).json({ error: (err as Error).message });
   }
@@ -21,7 +21,7 @@ const getCategoryByIdController = async (req: Request, res: Response) => {
     if (!category) {
       return res.status(404).json({ error: "Category Not Found" });
     }
-    res.json(category);
+    res.status(200).json(category);
   } catch (err) {
     res.status(500).json({ error: (err as Error).message });
   }
@@ -29,7 +29,7 @@ const getCategoryByIdController = async (req: Request, res: Response) => {
 const createCategoryController = (req: Request, res: Response) => {
   try {
     const category = createCategoryService(req.body);
-    res.json(category);
+    res.status(200).json({ message: "Created successfully. ", data: category });
   } catch (err) {
     res.status(500).json({ error: (err as Error).message });
   }
@@ -37,7 +37,7 @@ const createCategoryController = (req: Request, res: Response) => {
 const updateCategoryController = (req: Request, res: Response) => {
   try {
     const category = updateCategoryService(Number(req.params.id), req.body);
-    res.json(category);
+    res.status(200).json({ message: "Updated successfully. ", data: category });
   } catch (err) {
     res.status(400).json({ error: (err as Error).message });
   }
@@ -45,7 +45,7 @@ const updateCategoryController = (req: Request, res: Response) => {
 const deleteCategoryController = async (req: Request, res: Response) => {
   try {
     const category = await deleteCategoryService(Number(req.params.id));
-    res.json(category);
+    res.status(200).json({ message: "Deleted successfully. ", data: category });
   } catch (err) {
     res.status(500).json({ error: (err as Error).message });
   }
