@@ -35,7 +35,7 @@ const updateSupplier = async (
 ): Promise<Supplier | undefined> => {
   const { name, email, phone, address, status } = data;
   const result = await pool.query(
-    "UPDATE supplier SET name=$1, email=$2, phone=$3, address=$4, address=$5, status=$6 WHERE supplier_id=$7 RETURNING *",
+    "UPDATE supplier SET name=$1, email=$2, phone=$3, address=$4, address=$5, status=$6, updated_at=NOW() WHERE supplier_id=$7 RETURNING *",
     [name, email, phone, address, status],
   );
   return result.rows[0];
