@@ -1,0 +1,19 @@
+import express from "express";
+
+const router = express.Router();
+
+import {
+  getAllCategoriesController,
+  getCategoryByIdController,
+  createCategoryController,
+  updateCategoryController,
+  deleteCategoryController,
+} from "../controller/categoryController.js";
+
+router.get("/", getAllCategoriesController);
+router.get("/:id", getCategoryByIdController);
+router.post("/", createCategoryController);
+router.put("/:id", updateCategoryController);
+router.delete("/:id", deleteCategoryController);
+
+export default router;
