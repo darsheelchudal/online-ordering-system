@@ -5,19 +5,24 @@ import {
   updateCategory,
   deleteCategory,
 } from "../repository/categoryRepository.js";
+import {
+  type Category,
+  type CreateCategoryDTO,
+  type UpdateCategoryDTO,
+} from "../types/category.types.js";
 
-const getAllCategoriesService = async () => {
+const getAllCategoriesService = async (): Promise<Category[]> => {
   return await getAllCategories();
 };
 
-const getCategoryByIdService = async (id: number) => {
-  return await getCategoryById(id);
+const getCategoryByIdService = async (id: number): Promise<Category | null> => {
+  const result = await getCategoryById(id);
+  return result ?? null;
 };
 
-const createCategoryService = async (data: {
-  name: string;
-  description: string;
-}) => {
+const createCategoryService = async (
+  data: CreateCategoryDTO,
+): Promise<Category | null> => {
   if (!data.name) {
     throw new Error("Category name is required. ");
   }
@@ -32,13 +37,15 @@ const createCategoryService = async (data: {
 
 const updateCategoryService = async (
   id: number,
-  data: { name: string; description: string },
-) => {
-  return await updateCategory(id, data);
+  data: UpdateCategoryDTO,
+): Promise<Category | null> => {
+  const result = await updateCategory(id, data);
+  return result ?? null;
 };
 
-const deleteCategoryService = async (id: number) => {
-  return await deleteCategory(id);
+const deleteCategoryService = async (id: number): Promise<Category | null> => {
+  const result = await deleteCategory(id);
+  return result ?? null;
 };
 
 export {
