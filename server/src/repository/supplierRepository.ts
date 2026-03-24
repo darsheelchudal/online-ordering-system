@@ -5,14 +5,14 @@ import {
   type UpdateSupplierDTO,
 } from "../types/supplier.types.js";
 
-const findAllSupplier = async (): Promise<Supplier[]> => {
+const getAllSupplier = async (): Promise<Supplier[]> => {
   const result = await pool.query(
     "SELECT * FROM supplier ORDER BY supplier_id",
   );
   return result.rows;
 };
 
-const findOneSupplier = async (id: number): Promise<Supplier | undefined> => {
+const getOneSupplier = async (id: number): Promise<Supplier | undefined> => {
   const result = await pool.query(
     "SELECT * FROM supplier WHERE supplier_id = $1",
     [id],
@@ -50,8 +50,8 @@ const deleteSupplier = async (id: number): Promise<Supplier> => {
 };
 
 export {
-  findAllSupplier,
-  findOneSupplier,
+  getAllSupplier,
+  getOneSupplier,
   createSupplier,
   updateSupplier,
   deleteSupplier,

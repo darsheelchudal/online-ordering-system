@@ -12,16 +12,16 @@ export interface Supplier {
 // DTO - Data Transfer Object
 export interface CreateSupplierDTO {
   name: string;
-  email: string;
-  phone: string;
-  address: string;
+  email?: string;
+  phone?: string;
+  address?: string;
   status: string;
 }
 
 export interface UpdateSupplierDTO {
-  name: string;
-  email: string;
-  phone: string;
-  address: string;
-  status: string;
+  name?: string;
+  email?: string;
+  phone?: string;
+  address?: string;
+  status?: string;
 }
