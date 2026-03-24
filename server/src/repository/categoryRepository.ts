@@ -1,12 +1,9 @@
 import { pool } from "../config/dbConnection.js";
-
-export interface Category {
-  category_id: number;
-  name: string;
-  description: string | null;
-  created_at?: Date;
-  updated_at?: Date;
-}
+import {
+  type Category,
+  type CreateCategoryDTO,
+  type UpdateCategoryDTO,
+} from "../types/category.types.js";
 
 const getAllCategories = async (): Promise<Category[]> => {
   const result = await pool.query(
@@ -25,10 +22,7 @@ const getCategoryById = async (id: number): Promise<Category | undefined> => {
 };
 
 // Create a new category
-const createCategory = async (data: {
-  name: string;
-  description: string;
-}): Promise<Category> => {
+const createCategory = async (data: CreateCategoryDTO): Promise<Category> => {
   const { name, description } = data;
   const result = await pool.query(
     "INSERT INTO category (name, description) VALUES ($1, $2) RETURNING *",
@@ -40,7 +34,7 @@ const createCategory = async (data: {
 // Update the Category
 const updateCategory = async (
   id: number,
-  data: { name: string; description: string },
+  data: UpdateCategoryDTO,
 ): Promise<Category | undefined> => {
   const { name, description } = data;
   const result = await pool.query(
