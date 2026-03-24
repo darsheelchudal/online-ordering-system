@@ -5,6 +5,7 @@ import categoryRoutes from "./routes/categoryRoutes.js";
 const app: Express = express();
 
 app.use(express.json());
-app.use("/api/categories", categoryRoutes);
+
+app.use("/api/category", categoryRoutes);
 
 export default app;
