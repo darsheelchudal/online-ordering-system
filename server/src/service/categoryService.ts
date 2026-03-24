@@ -43,7 +43,7 @@ const deleteCategoryService = async (id: number) => {
 
 export {
   getAllCategoriesService,
-  getCategoryById,
+  getCategoryByIdService,
   createCategoryService,
   updateCategoryService,
   deleteCategoryService,
