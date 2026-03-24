@@ -1,13 +1,19 @@
 import pg from "pg";
-
+import dotenv from "dotenv";
 const { Pool } = pg;
 
+dotenv.config();
+
 const pool = new Pool({
-  user: "ims_user",
-  host: "localhost",
-  database: "ims_db",
-  password: "darsheel",
-  port: 5432,
+  user: process.env.USER,
+  host: process.env.HOST,
+  database: process.env.DATABASE,
+  password: process.env.PASSWORD,
+  port: Number(process.env.PORT),
+});
+
+pool.on("connect", () => {
+  console.log(`Connected to PostgreSQL`);
 });
 
 export { pool };
