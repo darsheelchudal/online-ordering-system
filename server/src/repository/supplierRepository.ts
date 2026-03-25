@@ -51,7 +51,7 @@ const deleteSupplier = async (id: number): Promise<Supplier> => {
 
 export {
   getAllSupplier,
-  getOneSupplier,
+  getSupplierById,
   createSupplier,
   updateSupplier,
   deleteSupplier,
