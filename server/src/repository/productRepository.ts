@@ -1,7 +1,7 @@
 import { pool } from "../config/dbConnection.js";
 import type {
-    CreateProductDTO,
-    UpdateProductDTO,
+  CreateProductDTO,
+  UpdateProductDTO,
 } from "../types/product.types.js";
 
 const getAllProducts = async () => {
@@ -22,17 +22,35 @@ const createProduct = async (data: CreateProductDTO) => {
   const result = await pool.query(
     `INSERT INTO 
         product(name,price,stockQuantity,description,category_id,supplier_id)
-         VALUES($1,$2,$3,$4,$5,$6,$7) RETURNING *`,
+         VALUES($1,$2,$3,$4,$5,$6) RETURNING *`,
     [name, price, stockQuantity, description, category_id, supplier_id],
   );
   return result.rows[0];
 };
 
 const updateProduct = async (id: number, data: UpdateProductDTO) => {
-  const { name, price, stockQuantity, description } = data;
+  const {
+    name,
+    price,
+    stockQuantity,
+    description,
+    category_id,
+    supplier_id,
+    is_active,
+  } = data;
   const result = await pool.query(
-    `UPDATE product SET name=$1,price=$2,stockQuantity=$3,description=$4,updated_at=NOW() WHERE product_id=$5 RETURNING *`,
-    [name, price, stockQuantity, description, id],
+    `UPDATE product SET name=$1,price=$2,stockQuantity=$3,description=$4,category_id=$5, supplier_id=$6, is_active=$7 ,updated_at=CURRENT_TIMESTAMP
+     WHERE product_id=$8 RETURNING *`,
+    [
+      name,
+      price,
+      stockQuantity,
+      description,
+      category_id,
+      supplier_id,
+      is_active,
+      id,
+    ],
   );
   return result.rows[0];
 };
@@ -45,7 +63,9 @@ const deleteProduct = async (id: number) => {
 };
 
 export {
-    createProduct, deleteProduct, getAllProducts,
-    getProductById, updateProduct
+  createProduct,
+  deleteProduct,
+  getAllProducts,
+  getProductById,
+  updateProduct,
 };
-
