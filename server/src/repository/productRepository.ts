@@ -4,7 +4,7 @@ import type {
   UpdateProductDTO,
 } from "../types/product.types.js";
 
-const getAllProducts = async () => {
+const getAllProduct = async () => {
   const result = await pool.query(`SELECT * FROM product`);
   return result.rows;
 };
@@ -65,7 +65,7 @@ const deleteProduct = async (id: number) => {
 export {
   createProduct,
   deleteProduct,
-  getAllProducts,
+  getAllProduct,
   getProductById,
   updateProduct,
 };
