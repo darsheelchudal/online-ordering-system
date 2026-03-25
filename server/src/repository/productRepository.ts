@@ -68,7 +68,7 @@ const updateProduct = async (id: number, data: UpdateProductDTO): Promise<Produc
 
 const deleteProduct = async (id: number): Promise<Product | null> => {
     const result = await pool.query(
-        `DELETE product WHERE product_id=$1 RETURNING *`,
+        `DELETE FROM product WHERE product_id=$1 RETURNING *`,
         [id]
     );
     return result.rows[0];
