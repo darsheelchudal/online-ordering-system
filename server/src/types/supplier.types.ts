@@ -15,7 +15,6 @@ export interface CreateSupplierDTO {
   email?: string;
   phone?: string;
   address?: string;
-  status: string;
 }
 
 export interface UpdateSupplierDTO {
@@ -23,5 +22,4 @@ export interface UpdateSupplierDTO {
   email?: string;
   phone?: string;
   address?: string;
-  status?: string;
 }

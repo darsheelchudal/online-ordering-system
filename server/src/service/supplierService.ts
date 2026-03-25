@@ -1,7 +1,6 @@
-import { UpdateSupplierDTO } from "./../types/supplier.types";
 import {
   getAllSupplier,
-  getOneSupplier,
+  getSupplierById,
   createSupplier,
   updateSupplier,
   deleteSupplier,
@@ -9,30 +8,26 @@ import {
 import {
   type Supplier,
   type CreateSupplierDTO,
+  type UpdateSupplierDTO,
 } from "../types/supplier.types.js";
 
-const getAllSupplierService = async () => {
+const getAllSupplierService = async (): Promise<Supplier[]> => {
   const result = await getAllSupplier();
   return result;
 };
 
-const getOneSupplierService = async (id: number) => {
-  const result = await getOneSupplier(id);
-  return result;
+const getSupplierByIdService = async (id: number): Promise<Supplier | null> => {
+  const result = await getSupplierById(id);
+  return result ?? null;
 };
 
-const createSupplierService = async (data: CreateSupplierDTO) => {
+const createSupplierService = async (
+  data: CreateSupplierDTO,
+): Promise<Supplier> => {
   if (!data.name) {
     throw new Error("Supplier Name is required.");
   }
-  if (data.email) {
-    const existingSupplier = await getAllSupplier();
-    for (let i = 0; i < existingSupplier.length; i++) {
-      if (existingSupplier.email == data.email) {
-        throw new Error("Supplier Email already exists.");
-      }
-    }
-  }
+
   const result = createSupplier(data);
   return result;
 };

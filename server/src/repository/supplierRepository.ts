@@ -12,7 +12,7 @@ const getAllSupplier = async (): Promise<Supplier[]> => {
   return result.rows;
 };
 
-const getOneSupplier = async (id: number): Promise<Supplier | undefined> => {
+const getSupplierById = async (id: number): Promise<Supplier | undefined> => {
   const result = await pool.query(
     "SELECT * FROM supplier WHERE supplier_id = $1",
     [id],
