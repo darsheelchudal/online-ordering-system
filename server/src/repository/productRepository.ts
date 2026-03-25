@@ -1,6 +1,8 @@
 import { pool } from "../config/dbConnection.js";
-import type { CreateCategoryDTO } from "../types/category.types.js";
-import type { CreateProductDTO, UpdateProductDTO } from "../types/product.types.js";
+import type {
+    CreateProductDTO,
+    UpdateProductDTO,
+} from "../types/product.types.js";
 
 const getAllProducts = async () => {
   const result = await pool.query(`SELECT * FROM product`);
@@ -14,7 +16,7 @@ const getProductById = async (id: number) => {
   return result.rows[0];
 };
 
-const createProdouct = async (data: CreateProductDTO) => {
+const createProduct = async (data: CreateProductDTO) => {
   const { name, price, stockQuantity, description, category_id, supplier_id } =
     data;
   const result = await pool.query(
@@ -41,3 +43,9 @@ const deleteProduct = async (id: number) => {
   );
   return result.rows[0];
 };
+
+export {
+    createProduct, deleteProduct, getAllProducts,
+    getProductById, updateProduct
+};
+
