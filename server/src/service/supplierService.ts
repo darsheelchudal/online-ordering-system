@@ -36,17 +36,19 @@ const createSupplierService = async (
       }
     }
   }
-
-  const result = createSupplier(data);
+  const result = await createSupplier(data);
   return result;
 };
 
-const updateSupplierService = async (id: number, data: UpdateSupplierDTO) => {
+const updateSupplierService = async (
+  id: number,
+  data: UpdateSupplierDTO,
+): Promise<Supplier | null> => {
   const result = await updateSupplier(id, data);
-  return result;
+  return result ?? null;
 };
 
-const deleteSupplierService = async (id: number) => {
+const deleteSupplierService = async (id: number): Promise<Supplier | null> => {
   const result = await deleteSupplier(id);
-  return result;
+  return result ?? null;
 };
