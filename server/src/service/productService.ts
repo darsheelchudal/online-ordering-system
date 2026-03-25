@@ -22,7 +22,7 @@ const getProductByIdService = async (id: number): Promise<Product | null> => {
     return result;
 };
 
-const createProductService = async (data: CreateProductDTO) => {
+const createProductService = async (data: CreateProductDTO): Promise<Product> => {
     if (!data.name || !data.price) {
         throw new Error("Name and Price are required.");
     }
@@ -42,12 +42,12 @@ const createProductService = async (data: CreateProductDTO) => {
 
 };
 
-const updateProductService = async (id: number, data: UpdateProductDTO) => {
+const updateProductService = async (id: number, data: UpdateProductDTO): Promise<Product | null> => {
     const result = await updateProduct(id, data);
     return result;
 }
 
-const deleteProductService = async (id: number) => {
+const deleteProductService = async (id: number): Promise<Product | null> => {
     const result = await deleteProduct(id);
     return result;
 }
