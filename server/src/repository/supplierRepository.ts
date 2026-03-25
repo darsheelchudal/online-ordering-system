@@ -21,10 +21,10 @@ const getOneSupplier = async (id: number): Promise<Supplier | undefined> => {
 };
 
 const createSupplier = async (data: CreateSupplierDTO): Promise<Supplier> => {
-  const { name, email, phone, address, status } = data;
+  const { name, email, phone, address } = data;
   const result = await pool.query(
-    "INSERT INTO supplier(name,email,phone,address,status) VALUES($1,$2,$3,$4,$5) RETURNING *",
-    [name, email, phone, address, status],
+    "INSERT INTO supplier(name,email,phone,address) VALUES($1,$2,$3,$4) RETURNING *",
+    [name, email, phone, address],
   );
   return result.rows[0];
 };

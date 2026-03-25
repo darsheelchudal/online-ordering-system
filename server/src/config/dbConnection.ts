@@ -12,8 +12,6 @@ const pool = new Pool({
   port: Number(process.env.PORT),
 });
 
-pool.on("connect", () => {
-  console.log(`Connected to PostgreSQL`);
-});
+
 
 export { pool };
