@@ -27,6 +27,15 @@ const createSupplierService = async (
   if (!data.name) {
     throw new Error("Supplier Name is required.");
   }
+  if (data.email) {
+    const existingSupplier = await getAllSupplier();
+
+    for (const supplier of existingSupplier) {
+      if (supplier.email === data.email) {
+        throw new Error("Supplier with this email already exists. ");
+      }
+    }
+  }
 
   const result = createSupplier(data);
   return result;
