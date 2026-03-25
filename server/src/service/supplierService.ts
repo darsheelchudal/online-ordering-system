@@ -52,3 +52,11 @@ const deleteSupplierService = async (id: number): Promise<Supplier | null> => {
   const result = await deleteSupplier(id);
   return result ?? null;
 };
+
+export {
+  getAllSupplierService,
+  getSupplierByIdService,
+  createSupplierService,
+  updateSupplierService,
+  deleteSupplierService,
+};
