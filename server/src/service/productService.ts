@@ -1,0 +1,55 @@
+import {
+    createProduct,
+    deleteProduct,
+    getAllProduct,
+    getProductById,
+    updateProduct,
+} from "../repository/productRepository.js";
+
+import {getCategoryById} from "../repository/categoryRepository.js";
+import {getSupplierById} from "../repository/supplierRepository.js";
+
+import type {CreateProductDTO, Product, UpdateProductDTO} from "../types/product.types.js";
+
+
+const getAllProductService = async (): Promise<Product[]> => {
+    const result = await getAllProduct();
+    return result;
+};
+
+const getProductByIdService = async (id: number): Promise<Product | null> => {
+    const result = await getProductById(id);
+    return result;
+};
+
+const createProductService = async (data: CreateProductDTO): Promise<Product> => {
+    if (!data.name || !data.price) {
+        throw new Error("Name and Price are required.");
+    }
+
+    const category = await getCategoryById(data.category_id);
+    if (!category) {
+        throw new Error("Invalid Category ID. ");
+    }
+
+    const supplier = await getSupplierById(data.supplier_id);
+    if (!supplier) {
+        throw new Error("Invalid Supplier ID.");
+    }
+
+    const result = await createProduct(data);
+    return result;
+
+};
+
+const updateProductService = async (id: number, data: UpdateProductDTO): Promise<Product | null> => {
+    const result = await updateProduct(id, data);
+    return result;
+}
+
+const deleteProductService = async (id: number): Promise<Product | null> => {
+    const result = await deleteProduct(id);
+    return result;
+}
+
+export {getAllProductService, getProductByIdService, createProductService, updateProductService, deleteProductService}
