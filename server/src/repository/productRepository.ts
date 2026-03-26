@@ -6,7 +6,8 @@ import type {
 
 const getAllProduct = async (): Promise<Product[]> => {
     const result = await pool.query(`SELECT *
-                                     FROM product`);
+                                     FROM product
+                                     ORDER BY product_id`);
     return result.rows;
 };
 
