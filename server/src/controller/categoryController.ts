@@ -26,17 +26,17 @@ const getCategoryByIdController = async (req: Request, res: Response) => {
     res.status(500).json({ error: (err as Error).message });
   }
 };
-const createCategoryController = (req: Request, res: Response) => {
+const createCategoryController = async (req: Request, res: Response) => {
   try {
-    const category = createCategoryService(req.body);
+    const category = await createCategoryService(req.body);
     res.status(200).json({ message: "Created successfully. ", data: category });
   } catch (err) {
     res.status(500).json({ error: (err as Error).message });
   }
 };
-const updateCategoryController = (req: Request, res: Response) => {
+const updateCategoryController = async (req: Request, res: Response) => {
   try {
-    const category = updateCategoryService(Number(req.params.id), req.body);
+    const category = await updateCategoryService(Number(req.params.id), req.body);
     res.status(200).json({ message: "Updated successfully. ", data: category });
   } catch (err) {
     res.status(400).json({ error: (err as Error).message });
