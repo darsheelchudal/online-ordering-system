@@ -19,7 +19,7 @@ const getDeliveryPersonById = async (id: number): Promise<DeliveryPerson | null>
     return result.rows[0];
 }
 
-const createDeliveryPerson = async (data: CreateDeliveryPersonDTO): Promise<DeliveryPerson | null> => {
+const createDeliveryPerson = async (data: CreateDeliveryPersonDTO): Promise<DeliveryPerson> => {
     const result = await pool.query(`INSERT INTO deliveryPerson(name, phone)
                                      VALUES ($1, $2) RETURNING *`, [data.name, data.phone])
     return result.rows[0];
