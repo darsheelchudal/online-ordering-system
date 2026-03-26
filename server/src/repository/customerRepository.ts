@@ -11,9 +11,9 @@ const getCustomerByEmail = async (email: string): Promise<Customer | null> => {
 
 
 const createCustomer = async (data: CreateCustomerDTO): Promise<Customer> => {
-    const {name, email, password, address, phone} = data;
-    const result = await pool.query(`INSERT INTO customer(name, email, password, phone, address)
-                                     VALUES ($1, $2, $3, $4, $5) RETURNING *`, [name, email, password, address, phone]);
+    const result = await pool.query(`INSERT INTO customer(name, email,password, address, phone)
+                                     VALUES ($1, $2, $3, $4,
+                                             $5) RETURNING *`, [data.name, data.email, data.password, data.address, data.phone]);
     return result.rows[0];
 }
 
