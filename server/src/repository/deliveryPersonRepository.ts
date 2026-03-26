@@ -8,7 +8,7 @@ import type {
 
 
 const getAllDeliveryPerson = async (): Promise<DeliveryPerson[]> => {
-    const result = await pool.query("SELECT * FROM deliveryPerson");
+    const result = await pool.query("SELECT * FROM deliveryPerson ORDER BY delivery_id");
     return result.rows;
 }
 
