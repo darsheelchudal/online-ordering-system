@@ -24,8 +24,8 @@ const registerCustomerService = async (data: CreateCustomerDTO): Promise<Custome
     // Hash Password
     const hashedPassword = await bcrypt.hash(data.password, SALT_ROUNDS)
 
-    const customer = await createCustomer({...data, password: hashedPassword});
-    return customer;
+    const result = await createCustomer({...data, password: hashedPassword});
+    return result;
 }
 
 
@@ -57,7 +57,7 @@ const loginCustomerService = async (data: LoginCustomerDTO): Promise<{ token: st
         },
         process.env.JWT_SECRET as string,
         {
-            expiresIn: "1d"
+            expiresIn: "1d",
         }
     )
 
@@ -70,3 +70,5 @@ const loginCustomerService = async (data: LoginCustomerDTO): Promise<{ token: st
     }
 
 }
+
+export {registerCustomerService, loginCustomerService}
