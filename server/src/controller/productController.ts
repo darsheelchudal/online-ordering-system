@@ -6,7 +6,7 @@ import {
 } from "../service/productService.js"
 import type {Request, Response} from "express"
 
-const getAllProductController = async (req: Request, res: Response) => {
+const getAllProductController = async (req: Request, res: Response): Promise<void> => {
     try {
         const products = await getAllProductService();
         res.status(200).json(products);
@@ -15,7 +15,7 @@ const getAllProductController = async (req: Request, res: Response) => {
     }
 }
 
-const getProductByIdController = async (req: Request, res: Response) => {
+const getProductByIdController = async (req: Request, res: Response): Promise<void> => {
     try {
         const product = await getProductByIdService(Number(req.params.id));
         res.status(200).json(product);
@@ -24,7 +24,7 @@ const getProductByIdController = async (req: Request, res: Response) => {
     }
 }
 
-const createProductController = async (req: Request, res: Response) => {
+const createProductController = async (req: Request, res: Response): Promise<void> => {
     try {
         const product = await createProductService(req.body);
         res.status(200).json({message: "Product created successfully. ", data: product});
@@ -33,7 +33,7 @@ const createProductController = async (req: Request, res: Response) => {
     }
 }
 
-const updateProductController = async (req: Request, res: Response) => {
+const updateProductController = async (req: Request, res: Response): Promise<void> => {
     try {
         const product = await updateProductService(Number(req.params.id), req.body);
         res.status(200).json({message: "Product updated successfully. ", data: product});
@@ -42,7 +42,7 @@ const updateProductController = async (req: Request, res: Response) => {
     }
 }
 
-const deleteProductController = async (req: Request, res: Response) => {
+const deleteProductController = async (req: Request, res: Response): Promise<void> => {
     try {
         const product = await deleteProductService(Number(req.params.id));
         res.status(200).json({message: "Product Deleted Successfully . ", data: product});
