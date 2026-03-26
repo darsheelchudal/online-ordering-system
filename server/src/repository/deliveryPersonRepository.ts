@@ -42,7 +42,7 @@ const updateLocation = async (id: number, lat: number, lon: number): Promise<Del
                                      SET current_lat=$1,
                                          current_lon=$2,
                                          updated_at= CURRENT_TIMESTAMP
-                                     WHERE deliveryPerson_id= $3 RETURNING *`, [lat, lon, id])
+                                     WHERE deliveryPerson_id = $3 RETURNING *`, [lat, lon, id])
     return result.rows[0] || null;
 
 }
@@ -50,7 +50,7 @@ const updateLocation = async (id: number, lat: number, lon: number): Promise<Del
 const deleteDeliveryPerson = async (id: number): Promise<DeliveryPerson | null> => {
     const result = await pool.query(`DELETE
                                      FROM deliveryPerson
-                                     WHERE deliveryPerson_id = $1 RETURNING *`)
+                                     WHERE deliveryPerson_id = $1 RETURNING *`, [id])
     return result.rows[0] || null;
 }
 
