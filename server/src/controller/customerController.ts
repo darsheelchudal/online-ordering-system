@@ -19,3 +19,5 @@ const loginCustomerController = async (req: Request, res: Response): Promise<voi
         res.status(500).json({message: (err as Error).message});
     }
 }
+
+export {registerCustomerController, loginCustomerController}
