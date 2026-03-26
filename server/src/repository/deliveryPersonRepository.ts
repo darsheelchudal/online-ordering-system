@@ -30,7 +30,8 @@ const updateDeliveryPerson = async (id: number, data: UpdateDeliveryPersonDTO): 
     const result = await pool.query(`UPDATE deliveryPerson
                                      SET name=$1,
                                          phone=$2,
-                                         status=$3
+                                         status=$3,
+                                         updated_at= CURRENT TIMESTAMP
                                      WHERE deliveryPerson_id = $4 RETURNING *`, [data.name, data.phone, data.status, id]);
     return result.rows[0];
 
