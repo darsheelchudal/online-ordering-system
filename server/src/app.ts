@@ -4,6 +4,7 @@ import categoryRoutes from "./routes/categoryRoutes.js";
 import supplierRoutes from "./routes/supplierRoutes.js";
 import productRoutes from "./routes/productRoutes.js";
 import customerRoutes from "./routes/customerRoutes.js";
+import deliveryPersonRoutes from "./routes/deliveryPersonRoutes.js";
 
 const app: Express = express();
 
@@ -12,6 +13,7 @@ app.use(express.json());
 app.use("/api/category", categoryRoutes);
 app.use("/api/supplier", supplierRoutes);
 app.use("/api/product", productRoutes);
-app.use("/api/customer", customerRoutes)
+app.use("/api/customer", customerRoutes);
+app.use("/api/deliveryPerson", deliveryPersonRoutes);
 
 export default app;
