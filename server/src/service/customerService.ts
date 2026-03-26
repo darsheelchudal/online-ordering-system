@@ -3,14 +3,14 @@ import bcrypt from "bcryptjs";
 import dotenv from "dotenv";
 
 import {getCustomerByEmail, createCustomer} from "../repository/customerRepository.js";
-import type {Customer, CreateCustomerDTO, LoginCustomerDTO} from "../types/customer.types.js";
+import type {Customer, CreateCustomerDTO, LoginCustomerDTO, JWTPayload} from "../types/customer.types.js";
 
 dotenv.config();
 const SALT_ROUNDS = 10;
 
 // The Service's Job: Logic and Security (Hashing/Signing).
 
-const registerCustomerService = async (data: CreateCustomerDTO) => {
+const registerCustomerService = async (data: CreateCustomerDTO): Promise<Customer> => {
     if (!data.name || !data.email || !data.password) {
         throw new Error("Name, Email and Password are required. ");
     }
@@ -28,7 +28,8 @@ const registerCustomerService = async (data: CreateCustomerDTO) => {
     return customer;
 }
 
-const loginCustomerService = async (data: LoginCustomerDTO) => {
+
+const loginCustomerService = async (data: LoginCustomerDTO): Promise<{ token: string, customer: JWTPayload }> => {
     const {email, password} = data;
 
     if (!email || !password) {

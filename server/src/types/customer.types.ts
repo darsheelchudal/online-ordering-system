@@ -23,3 +23,9 @@ export interface LoginCustomerDTO {
     email: string;
     password: string;
 }
+
+export interface JWTPayload {
+    customer_id: number;
+    email: string;
+    name?: string;
+}
