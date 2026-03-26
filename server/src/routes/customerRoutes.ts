@@ -4,6 +4,6 @@ import express, {type Router} from "express";
 const router: Router = express.Router();
 
 router.post("/register", registerCustomerController);
-router.get("/login", loginCustomerController);
+router.post("/login", loginCustomerController);
 
 export default router;
