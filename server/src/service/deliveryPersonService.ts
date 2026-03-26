@@ -43,7 +43,6 @@ const updateDeliveryPersonService = async (id: number, data: UpdateDeliveryPerso
     if (!foundDeliveryPerson) {
         throw new Error("Delivery Person with this ID not found. ");
     }
-
     const deliveryPerson = await updateDeliveryPerson(id, data);
     return deliveryPerson;
 }

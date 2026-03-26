@@ -8,7 +8,7 @@ import type {
 
 
 const getAllDeliveryPerson = async (): Promise<DeliveryPerson[]> => {
-    const result = await pool.query("SELECT * FROM deliveryPerson ORDER BY delivery_id");
+    const result = await pool.query("SELECT * FROM deliveryPerson ORDER BY deliveryPerson_id");
     return result.rows;
 }
 
@@ -31,7 +31,7 @@ const updateDeliveryPerson = async (id: number, data: UpdateDeliveryPersonDTO): 
                                      SET name=$1,
                                          phone=$2,
                                          status=$3,
-                                         updated_at= CURRENT TIMESTAMP
+                                         updated_at= CURRENT_TIMESTAMP
                                      WHERE deliveryPerson_id = $4 RETURNING *`, [data.name, data.phone, data.status, id]);
     return result.rows[0] || null;
 
