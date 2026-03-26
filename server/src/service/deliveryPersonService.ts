@@ -3,6 +3,7 @@ import {
     getDeliveryPersonById,
     createDeliveryPerson,
     updateDeliveryPerson,
+    updateLocation,
     deleteDeliveryPerson
 } from "../repository/deliveryPersonRepository.js"
 import type {
@@ -47,6 +48,14 @@ const updateDeliveryPersonService = async (id: number, data: UpdateDeliveryPerso
     return deliveryPerson;
 }
 
+const updateLocationService = async (id: number, lat: number, lon: number): Promise<DeliveryPerson | null> => {
+    if (!lat || !lon) {
+        throw new Error("Latitude and Longitude can't be empty. ");
+    }
+    const deliveryPerson = await updateLocation(id, lat, lon);
+    return deliveryPerson;
+}
+
 const deleteDeliveryPersonService = async (id: number): Promise<DeliveryPerson | null> => {
     const deliveryPerson = await deleteDeliveryPerson(id);
     return deliveryPerson;
@@ -57,5 +66,6 @@ export {
     getDeliveryPersonByIdService,
     createDeliveryPersonService,
     updateDeliveryPersonService,
+    updateLocationService,
     deleteDeliveryPersonService
 }
