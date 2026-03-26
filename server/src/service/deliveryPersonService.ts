@@ -48,6 +48,11 @@ const updateDeliveryPersonService = async (id: number, data: UpdateDeliveryPerso
 }
 
 const updateLocationService = async (id: number, lat: number, lon: number): Promise<DeliveryPerson | null> => {
+    const foundDeliveryPerson = await getDeliveryPersonById(id);
+    if (!foundDeliveryPerson) {
+        throw new Error("Delivery Person with this ID doesn't exist. ");
+    }
+
     if (!lat || !lon) {
         throw new Error("Latitude and Longitude can't be empty. ");
     }

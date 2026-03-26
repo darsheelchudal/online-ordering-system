@@ -41,8 +41,8 @@ const updateLocation = async (id: number, lat: number, lon: number): Promise<Del
     const result = await pool.query(`UPDATE deliveryPerson
                                      SET current_lat=$1,
                                          current_lon=$2,
-                                         updated_at= CURRENT TIMESTAMP
-                                     WHERE ID = $3 RETURNING *`, [lat, lon, id])
+                                         updated_at= CURRENT_TIMESTAMP
+                                     WHERE deliveryPerson_id= $3 RETURNING *`, [lat, lon, id])
     return result.rows[0] || null;
 
 }
