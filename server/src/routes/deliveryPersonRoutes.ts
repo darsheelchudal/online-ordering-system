@@ -11,11 +11,11 @@ import express, {Router} from "express";
 const router: Router = express.Router();
 
 
-router.get("/deliveryPerson", getAllDeliveryPersonController);
-router.get("/deliveryPerson/:id", getDeliveryPersonByIdController);
-router.post("/deliveryPerson", createDeliveryPersonController);
-router.put("/deliveryPerson/:id", updateDeliveryPersonController);
-router.put("/deliveryPerson/location/:id", updateLocationController);
-router.delete("/deliveryPerson/:id", deleteDeliveryPersonController);
+router.get("", getAllDeliveryPersonController);
+router.get("/:id", getDeliveryPersonByIdController);
+router.post("", createDeliveryPersonController);
+router.put("/:id", updateDeliveryPersonController);
+router.put("/:id/location", updateLocationController);
+router.delete("/:id", deleteDeliveryPersonController);
 
 export default router;
