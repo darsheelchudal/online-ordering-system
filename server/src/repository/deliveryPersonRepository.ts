@@ -16,7 +16,7 @@ const getDeliveryPersonById = async (id: number): Promise<DeliveryPerson | null>
     const result = await pool.query(`SELECT *
                                      FROM deliveryPerson
                                      WHERE deliveryPerson_id = $1`, [id])
-    return result.rows[0];
+    return result.rows[0] || null;
 }
 
 const createDeliveryPerson = async (data: CreateDeliveryPersonDTO): Promise<DeliveryPerson> => {
@@ -33,7 +33,17 @@ const updateDeliveryPerson = async (id: number, data: UpdateDeliveryPersonDTO): 
                                          status=$3,
                                          updated_at= CURRENT TIMESTAMP
                                      WHERE deliveryPerson_id = $4 RETURNING *`, [data.name, data.phone, data.status, id]);
-    return result.rows[0];
+    return result.rows[0] || null;
+
+}
+
+const updateLocation = async (id: number, lat: number, lon: number): Promise<DeliveryPerson | null> => {
+    const result = await pool.query(`UPDATE deliveryPerson
+                                     SET current_lat=$1,
+                                         current_lon=$2,
+                                         updated_at= CURRENT TIMESTAMP
+                                     WHERE ID = $3 RETURNING *`, [lat, lon, id])
+    return result.rows[0] || null;
 
 }
 
@@ -41,7 +51,14 @@ const deleteDeliveryPerson = async (id: number): Promise<DeliveryPerson | null> 
     const result = await pool.query(`DELETE
                                      FROM deliveryPerson
                                      WHERE deliveryPerson_id = $1 RETURNING *`)
-    return result.rows[0];
+    return result.rows[0] || null;
 }
 
-export {getAllDeliveryPerson, getDeliveryPersonById, createDeliveryPerson, updateDeliveryPerson, deleteDeliveryPerson}
+export {
+    getAllDeliveryPerson,
+    getDeliveryPersonById,
+    createDeliveryPerson,
+    updateDeliveryPerson,
+    updateLocation,
+    deleteDeliveryPerson
+}
