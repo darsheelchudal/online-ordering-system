@@ -58,7 +58,7 @@ const updateLocationController = async (req: Request, res: Response): Promise<vo
 const deleteDeliveryPersonController = async (req: Request, res: Response): Promise<void> => {
     try {
         const deliveryPerson = await deleteDeliveryPersonService(Number(req.params.id));
-        res.status(204).json({message: "Delivery Person deleted successfully. ", data: deliveryPerson});
+        res.status(200).json(deliveryPerson);
     } catch (err) {
         res.status(500).json({message: (err as Error).message});
     }
