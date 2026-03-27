@@ -119,6 +119,5 @@ dist
 .pnp.*
 
 #Intellij idea
-.idea/
 
 # End of https://mrkandreev.name/snippets/gitignore-generator/#Node
