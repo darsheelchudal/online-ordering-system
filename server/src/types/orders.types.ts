@@ -15,4 +15,18 @@ export interface Orders {
     updated_at: Date;
 }
 
-// check the git push
+export interface OrderItem {
+    order_id: number;
+    product_id: number;
+    orderItemNo: number;
+    quantity: number;
+    price: number;
+    total_price: number;
+}
+
+export interface CreateOrderDTO {
+    items: {
+        product_id: number;
+        quantity: number;
+    }[];
+}
