@@ -46,7 +46,7 @@ const createOrdersService = async (
             delivery_lon: data.delivery_lon
         })
 
-        // Create an
+        // Create an OrderItem
         for (const item of itemsToInsert) {
             await createOrderItem(client, orders.order_id, item.product_id, item.quantity, item.price, item.total_price)
         }
