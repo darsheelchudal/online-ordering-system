@@ -12,7 +12,7 @@ const createOrdersService = async (
     try {
         await client.query(`BEGIN`);
 
-        let itemTotal = 0;
+
         let total_price = 0;
         let itemsToInsert = [];
 
@@ -23,10 +23,15 @@ const createOrdersService = async (
                 throw new Error(`Product with ${item.product_id} Not Found. `);
             }
 
-            itemTotal = product.price * item.quantity;
+            const itemTotal = product.price * item.quantity;
             total_price += itemTotal;
 
-            itemsToInsert.push({product_id: item.product_id, quantity: item.quantity, price: product.price})
+            itemsToInsert.push({
+                product_id: item.product_id,
+                quantity: item.quantity,
+                price: product.price,
+                total_price: itemTotal
+            })
         }
 
 
@@ -43,7 +48,7 @@ const createOrdersService = async (
 
         // Create an
         for (const item of itemsToInsert) {
-            await createOrderItem(client, orders.order_id, item.product_id, item.quantity, item.price, itemTotal)
+            await createOrderItem(client, orders.order_id, item.product_id, item.quantity, item.price, item.total_price)
         }
 
         await client.query(`COMMIT`);
