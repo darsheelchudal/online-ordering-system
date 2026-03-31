@@ -12,7 +12,7 @@ const authenticateCustomer = (req: Request, res: Response, next: NextFunction) =
         const decoded = jwt.verify(token, process.env.JWT_SECRET as string) as { id: number };
 
         // Create req.user
-        (req as any).user = {id: decoded};
+        (req as any).user = {id: decoded.id};
 
         next(); // Move to the next controller
     } catch (err) {
