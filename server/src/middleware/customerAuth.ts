@@ -7,8 +7,6 @@ dotenv.config();
 const authenticateCustomer = (req: Request, res: Response, next: NextFunction) => {
     const token = req.headers.authorization?.split(" ")[1]; // Get Token from Bearer <Token>
 
-    console.log("JWT Token : ", req.headers);
-
     if (!token) {
         return res.status(401).json({message: "No token, authorization denied. "});
     }
