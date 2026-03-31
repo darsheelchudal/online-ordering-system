@@ -3,7 +3,6 @@ import {pool} from "../config/dbConnection.js";
 import type {CreateOrderDTO} from "../types/orders.types.js";
 import {getProductById} from "../repository/productRepository.js";
 import type {Product} from "../types/product.types.js";
-import {it} from "node:test";
 
 const createOrdersService = async (
     customer_id: number,
