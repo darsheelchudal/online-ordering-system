@@ -3,6 +3,6 @@ import express, {type Router} from "express";
 
 const router: Router = express.Router();
 
-router.post("", createOrdersController)
+router.post("/", createOrdersController)
 
 export default router;
