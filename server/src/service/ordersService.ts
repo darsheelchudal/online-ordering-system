@@ -55,3 +55,6 @@ const createOrdersService = async (
         client.release();
     }
 }
+
+
+export {createOrdersService}
