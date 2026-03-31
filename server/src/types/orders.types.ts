@@ -21,6 +21,7 @@ export interface CreateOrderDTO {
         quantity: number;
     }[]
     payment_type: string;
+    payment_status: string;
     delivery_address: string;
     delivery_lat: number;
     delivery_lon: number;
