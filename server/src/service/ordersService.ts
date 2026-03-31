@@ -30,8 +30,7 @@ const createOrdersService = async (
                 product_id: item.product_id,
                 quantity: item.quantity,
                 price: product.price,
-                total_price: itemTotal
-            })
+            });
         }
 
 
@@ -44,11 +43,11 @@ const createOrdersService = async (
             delivery_address: data.delivery_address,
             delivery_lat: data.delivery_lat,
             delivery_lon: data.delivery_lon
-        })
+        });
 
         // Create an OrderItem
         for (const item of itemsToInsert) {
-            await createOrderItem(client, orders.order_id, item.product_id, item.quantity, item.price, item.total_price)
+            await createOrderItem(client, orders.order_id, item.product_id, item.quantity, item.price);
         }
 
         await client.query(`COMMIT`);

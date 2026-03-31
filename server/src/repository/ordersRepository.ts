@@ -20,11 +20,11 @@ const createOrders = async (client: any, data: {
     return result.rows[0];
 }
 
-const createOrderItem = async (client: any, order_id: number, product_id: number, quantity: number, price: number, total_price : number): Promise<CreateOrderDTO> => {
-    const result = await client.query(`INSERT INTO orderItem(order_id, product_id, quantity, price, total_price)
+const createOrderItem = async (client: any, order_id: number, product_id: number, quantity: number, price: number): Promise<CreateOrderDTO> => {
+    const result = await client.query(`INSERT INTO orderItem(order_id, product_id, quantity, price)
                                        VALUES ($1, $2, $3,
                                                $4,
-                                               $5) RETURNING *`, [order_id, product_id, quantity, price, total_price]);
+                                               $5) RETURNING *`, [order_id, product_id, quantity, price]);
     return result.rows;
 }
 
