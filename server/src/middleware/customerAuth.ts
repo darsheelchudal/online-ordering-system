@@ -9,13 +9,16 @@ const authenticateCustomer = (req: Request, res: Response, next: NextFunction) =
     }
 
     try {
-        const decoded = jwt.verify(token, process.env.JWT_SECRET as string) as { id: number };
+        const decoded = jwt.verify(token, process.env.JWT_SECRET as string) as { customer_id: number };
 
         // Create req.user
-        (req as any).user = {id: decoded.id};
+        (req as any).user = {id: decoded.customer_id};
 
         next(); // Move to the next controller
-    } catch (err) {
+    } catch
+        (err) {
         res.status(401).json({message: "Token is not valid"})
     }
 }
+
+export {authenticateCustomer}
