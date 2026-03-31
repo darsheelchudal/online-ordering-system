@@ -1,48 +1,58 @@
+import {createOrderItem, createOrders} from "../repository/ordersRepository.js";
 import {pool} from "../config/dbConnection.js";
-import {createOrders, createOrderItem} from "../repository/ordersRepository.js";
-import type {Orders, CreateOrderDTO, OrderItem} from "../types/orders.types.js";
-import {getCustomerByEmail} from "../repository/customerRepository.js";
+import type {CreateOrderDTO} from "../types/orders.types.js";
 import {getProductById} from "../repository/productRepository.js";
 
-const createOrdersService = async (customer_id: number, data: CreateOrderDTO) => {
-
+const createOrdersService = async (
+    customer_id: number,
+    data: CreateOrderDTO
+) => {
     const client = await pool.connect();
+
     try {
         await client.query(`BEGIN`);
 
-        let total = 0;
-        const itemsToInsert = [];
 
-        // validate Products + calculate total
+        let total_price = 0;
+        let itemsToInsert = [];
+
+        // Validate and calculate total
         for (const item of data.items) {
             const product = await getProductById(item.product_id);
             if (!product) {
-                throw new Error(`Product with the ID ${item.product_id} not found.`);
+                throw new Error(`Product with ${item.product_id} Not Found. `);
             }
 
-            if (item.quantity > 0) {
-                const itemTotal = product.price * item.quantity;
-                total += itemTotal;
+            const itemTotal = product.price * item.quantity;
+            total_price += itemTotal;
 
-                itemsToInsert.push({
-                    product_id: product.product_id,
-                    quantity: item.quantity,
-                    price: product.price,
-                    total_price: itemTotal
-                })
-            }
+            itemsToInsert.push({
+                product_id: item.product_id,
+                quantity: item.quantity,
+                price: product.price,
+            });
         }
 
-        // Create an Order
-        const order = await createOrders(customer_id, total, client);
 
-        // Create OrderItems
+        // Create an Order
+        const orders = await createOrders(client, {
+            customer_id: customer_id,
+            total_amount: total_price,
+            payment_type: data.payment_type,
+            payment_status: data.payment_status,
+            delivery_address: data.delivery_address,
+            delivery_lat: data.delivery_lat,
+            delivery_lon: data.delivery_lon
+        });
+
+        // Create an OrderItem
         for (const item of itemsToInsert) {
-            await createOrderItem(order.order_id, order.product_id, item.quantity, item.price, item.total_price, client);
+            await createOrderItem(client, orders.order_id, item.product_id, item.quantity, item.price);
         }
 
         await client.query(`COMMIT`);
-        return order;
+
+        return orders;
     } catch (err) {
         await client.query(`ROLLBACK`);
         throw new Error((err as Error).message);
@@ -50,3 +60,6 @@ const createOrdersService = async (customer_id: number, data: CreateOrderDTO) =>
         client.release();
     }
 }
+
+
+export {createOrdersService}
