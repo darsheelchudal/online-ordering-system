@@ -16,7 +16,7 @@ export interface Orders {
 }
 
 export interface CreateOrderDTO {
-    orders: {
+    items: {
         product_id: number;
         quantity: number;
     }[]

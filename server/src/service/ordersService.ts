@@ -1,47 +1,55 @@
-import {pool} from "../config/dbConnection.js";
 import {createOrders, createOrderItem} from "../repository/ordersRepository.js";
-import type {Orders, CreateOrderDTO, OrderItem} from "../types/orders.types.js";
-import {getCustomerByEmail} from "../repository/customerRepository.js";
+import {pool} from "../config/dbConnection.js";
+import type {CreateOrderDTO} from "../types/orders.types.js";
 import {getProductById} from "../repository/productRepository.js";
+import type {Product} from "../types/product.types.js";
+import {it} from "node:test";
 
-const createOrdersService = async (customer_id: number, data: CreateOrderDTO) => {
-
+const createOrdersService = async (
+    customer_id: number,
+    data: CreateOrderDTO
+) => {
     const client = await pool.connect();
+
     try {
         await client.query(`BEGIN`);
 
-        let total = 0;
-        const itemsToInsert = [];
+        let total;
+        let itemToInsert = [];
 
-        // validate Products + calculate total
+        // validate products + calculate total
         for (const item of data.items) {
             const product = await getProductById(item.product_id);
+
             if (!product) {
-                throw new Error(`Product with the ID ${item.product_id} not found.`);
+                console.log(`Product ${item.product_id} Not Found. `);
             }
 
-            if (item.quantity > 0) {
-                const itemTotal = product.price * item.quantity;
-                total += itemTotal;
+            const itemTotal = product.price + item.quantity;
+            total += itemTotal;
 
-                itemsToInsert.push({
-                    product_id: product.product_id,
-                    quantity: item.quantity,
-                    price: product.price,
-                    total_price: itemTotal
-                })
-            }
+            itemToInsert.push({product_id: product?.product_id, quantity: item.quantity, price: product?.price})
         }
 
-        // Create an Order
-        const order = await createOrders(customer_id, total, client);
+        // Create Orders
+        const order = await createOrders(client, {
+            customer_id,
+            total_amount: total,
+            payment_type: data.payment_type,
+            delivery_address: data.delivery_address,
+            delivery_lat: data.delivery_lat,
+            delivery_lon: data.delivery_lon
+        })
 
-        // Create OrderItems
-        for (const item of itemsToInsert) {
-            await createOrderItem(order.order_id, order.product_id, item.quantity, item.price, item.total_price, client);
+        // Create OrdersItem
+        for (const item of itemToInsert) {
+            const orderItem = await createOrderItem(client, order.order_id, item.product_id, item.quantity, item.price)
+            return orderItem;
         }
 
+        // Add the changes to the Persistent Storage only if all the steps matches.
         await client.query(`COMMIT`);
+
         return order;
     } catch (err) {
         await client.query(`ROLLBACK`);

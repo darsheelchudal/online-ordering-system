@@ -29,30 +29,3 @@ const createOrderItem = async (client: any, order_id: number, product_id: number
 
 export {createOrders, createOrderItem}
 
-// export interface Orders {
-//     order_id: number;
-//     customer_id: number;
-//     admin_id?: number;
-//     deliveryPerson_id?: number;
-//     order_date: Date;
-//     total_amount: number;
-//     status: string;
-//     payment_type: string;
-//     payment_status: string;
-//     delivery_address: string;
-//     delivery_lat?: number;
-//     delivery_lon?: number;
-//     created_at: number;
-//     updated_at: number
-// }
-//
-// export interface CreateOrderDTO {
-//     orders: {
-//         product_id: number;
-//         quantity: number;
-//     }[]
-//     payment_type: string;
-//     delivery_address: string;
-//     delivery_lat: number;
-//     delivery_lon: number;
-// }
