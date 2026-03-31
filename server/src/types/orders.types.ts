@@ -1,32 +1,27 @@
 export interface Orders {
     order_id: number;
     customer_id: number;
-    admin_id: number;
-    deliveryPerson_id: number;
+    admin_id?: number;
+    deliveryPerson_id?: number;
     order_date: Date;
     total_amount: number;
     status: string;
     payment_type: string;
     payment_status: string;
     delivery_address: string;
-    delivery_lat: number;
-    delivery_lon: number;
-    created_at: Date;
-    updated_at: Date;
-}
-
-export interface OrderItem {
-    order_id: number;
-    product_id: number;
-    orderItemNo: number;
-    quantity: number;
-    price: number;
-    total_price: number;
+    delivery_lat?: number;
+    delivery_lon?: number;
+    created_at: number;
+    updated_at: number
 }
 
 export interface CreateOrderDTO {
-    items: {
+    orders: {
         product_id: number;
         quantity: number;
-    }[];
+    }[]
+    payment_type: string;
+    delivery_address: string;
+    delivery_lat: number;
+    delivery_lon: number;
 }
