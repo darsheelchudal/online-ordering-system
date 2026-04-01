@@ -16,6 +16,7 @@ export interface Payment {
     refund_status: string;
     created_at: Date;
     updated_at: Date;
+    transaction_id: string;
 }
 
 
