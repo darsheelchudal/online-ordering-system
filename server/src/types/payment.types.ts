@@ -16,11 +16,11 @@ export interface Payment {
     refund_status: string;
     created_at: Date;
     updated_at: Date;
-    transaction_id: string;
+    transaction_id?: string;
 }
 
 
 export interface CreatePaymentDTO {
     order_id: number;
-    payment_method: PaymentMethod;
+    payment_method: string;
 }
