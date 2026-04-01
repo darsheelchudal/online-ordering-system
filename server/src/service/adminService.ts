@@ -66,3 +66,5 @@ const loginAdminService = async (data: LoginAdminDTO) => {
         }
     }
 }
+
+export {createAdminService, loginAdminService}
