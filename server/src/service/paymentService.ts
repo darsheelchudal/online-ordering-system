@@ -4,15 +4,8 @@ import {pool} from "../config/dbConnection.js";
 import {getOrderById} from "../repository/ordersRepository.js";
 import {createPayment, updateOrderPaymentStatus} from "../repository/paymentRepository.js";
 
-// customer_id: number,
-//     order_id: number,
-//     amount: number,
-//     payment_method: string,
-//     status: string,
-//     transaction_id?: string,
 
-
-const createPaymentService = async (customer_id: number, data: CreatePaymentDTO) => {
+const processPaymentService = async (customer_id: number, data: CreatePaymentDTO) => {
     const client = await pool.connect();
 
     try {
@@ -68,4 +61,4 @@ const createPaymentService = async (customer_id: number, data: CreatePaymentDTO)
     }
 }
 
-export {createPaymentService}
+export {processPaymentService}
