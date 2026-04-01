@@ -41,8 +41,8 @@ const loginAdminService = async (data: LoginAdminDTO) => {
         throw new Error("Invalid Email or Password. ");
     }
 
-    const hashedPassword = await bcrypt.compare(admin.password, data.password);
-    if (!hashedPassword) {
+    const matchPassword = await bcrypt.compare(data.password, admin.password);
+    if (!matchPassword) {
         throw new Error("Invalid Email or Password. ");
     }
 
