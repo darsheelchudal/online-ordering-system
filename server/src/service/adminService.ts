@@ -8,14 +8,8 @@ import type {Admin, CreateAdminDTO, LoginAdminDTO} from "../types/admin.types.js
 const SALT_ROUNDS = 10;
 
 const createAdminService = async (data: CreateAdminDTO): Promise<Admin> => {
-    if (!data.name) {
-        throw new Error("Name is required. ");
-    }
-    if (!data.email) {
-        throw new Error("Email is required. ");
-    }
-    if (!data.password) {
-        throw new Error("Password is required. ");
+    if (!data.name || !data.email || !data.password) {
+        throw new Error("All fields are required. ");
     }
 
     const existingEmail = await getAdminByEmail(data.email);
@@ -49,7 +43,8 @@ const loginAdminService = async (data: LoginAdminDTO) => {
     const token = jwt.sign(
         {
             admin_id: admin.admin_id,
-            email: data.email
+            email: data.email,
+            role: "ADMIN"
         },
         process.env.JWT_SECRET as string,
         {

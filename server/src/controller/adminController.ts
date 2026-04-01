@@ -6,7 +6,7 @@ const createAdminController = async (req: Request, res: Response): Promise<void>
         const result = await createAdminService(req.body);
         res.status(201).json({message: "Admin Created Successfully. ", data: result});
     } catch (err) {
-        res.status(500).json({message: (err as Error).message});
+        res.status(400).json({message: (err as Error).message});
     }
 }
 
@@ -15,7 +15,7 @@ const loginAdminController = async (req: Request, res: Response): Promise<void> 
         const result = await loginAdminService(req.body);
         res.status(200).json({message: "Login Successful. ", result});
     } catch (err) {
-        res.status(500).json({message: (err as Error).message});
+        res.status(401).json({message: (err as Error).message});
     }
 }
 
