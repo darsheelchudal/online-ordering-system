@@ -7,6 +7,7 @@ import customerRoutes from "./routes/customerRoutes.js";
 import deliveryPersonRoutes from "./routes/deliveryPersonRoutes.js";
 import ordersRoutes from "./routes/ordersRoutes.js";
 import adminRoutes from "./routes/adminRoutes.js";
+import paymentRoutes from "./routes/paymentRoutes.js";
 
 const app: Express = express();
 
@@ -19,5 +20,6 @@ app.use("/api/customer", customerRoutes);
 app.use("/api/deliveryPerson", deliveryPersonRoutes);
 app.use("/api/orders", ordersRoutes);
 app.use("/api/admin", adminRoutes);
+app.use("/api/payment", paymentRoutes);
 
 export default app;
