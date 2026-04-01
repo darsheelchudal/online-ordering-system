@@ -1,11 +1,11 @@
 import {pool} from "../config/dbConnection.js";
 import type {Orders, CreateOrderDTO} from "../types/orders.types.js";
 
-const getOrderById = async (id: number): Promise<Orders[]> => {
+const getOrderById = async (id: number): Promise<Orders> => {
     const result = await pool.query(`SELECT *
                                      FROM orders
                                      WHERE order_id = $1`, [id]);
-    return result.rows;
+    return result.rows[0];
 }
 
 
