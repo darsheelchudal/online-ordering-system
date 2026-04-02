@@ -9,7 +9,7 @@ const processPaymentService = async (customer_id: number, data: CreatePaymentDTO
     const client = await pool.connect();
 
     try {
-        client.query(`BEGIN`);
+        await client.query(`BEGIN`);
 
         const order = await getOrderById(data.order_id);
         if (!order) {
