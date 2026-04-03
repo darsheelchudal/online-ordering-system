@@ -10,6 +10,7 @@ function CategoryList() {
     const [categories, setCategories] = useState<Category[]>([]);
     const [error, setError] = useState<string | null>(null);
 
+    // fetch from the response when the page loads
     useEffect(() => {
         const getCategories = async () => {
             try {
