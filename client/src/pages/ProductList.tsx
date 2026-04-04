@@ -1,21 +1,23 @@
-import { useEffect, useState } from 'react';
+import {useEffect, useState} from 'react';
 
 export default function ProductList() {
     const [products, setProducts] = useState<Product[]>([]);
     const [isLoading, setIsLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
 
+
     useEffect(() => {
         const fetchProducts = async () => {
             try {
                 setIsLoading(true);
-                const response = await fetch('http://localhost:5000/api/products');
+                const response = await fetch('http://localhost:8000/api/product');
 
                 if (!response.ok) {
                     throw new Error('Failed to fetch products from server');
                 }
 
                 const data = await response.json();
+
                 setProducts(data);
             } catch (err: any) {
                 setError(err.message);
@@ -26,6 +28,9 @@ export default function ProductList() {
 
         fetchProducts();
     }, []);
+
+
+    console.log(products);
 
     if (isLoading) return <div className="p-10 text-center">Loading Inventory...</div>;
     if (error) return <div className="p-10 text-red-500">Error: {error}</div>;
@@ -55,13 +60,13 @@ export default function ProductList() {
                         <td className="px-6 py-4 font-medium text-gray-900">{product.name}</td>
                         <td className="px-6 py-4 text-gray-600">
                 <span className="bg-gray-100 px-2 py-1 rounded text-xs">
-                  {product.category_name}
+                  {product.category_id}
                 </span>
                         </td>
                         <td className="px-6 py-4 text-gray-900">Rs. {product.price}</td>
                         <td className="px-6 py-4">
-                <span className={`font-bold ${product.stock_quantity < 10 ? 'text-red-500' : 'text-green-600'}`}>
-                  {product.stock_quantity}
+                <span className={`font-bold ${product.stockquantity < 10 ? 'text-red-500' : 'text-green-600'}`}>
+                  {product.stockquantity}
                 </span>
                         </td>
                         <td className="px-6 py-4">
