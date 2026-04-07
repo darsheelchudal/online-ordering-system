@@ -1,0 +1,124 @@
+{
+  "hash": "1c5ea8ed",
+  "configHash": "1bcb7420",
+  "lockfileHash": "c0a80497",
+  "browserHash": "91b56562",
+  "optimized": {
+    "react/jsx-dev-runtime": {
+      "src": "../../node_modules/.pnpm/react@19.2.4/node_modules/react/jsx-dev-runtime.js",
+      "file": "react_jsx-dev-runtime.js",
+      "fileHash": "c1596db6",
+      "needsInterop": true
+    },
+    "react": {
+      "src": "../../node_modules/.pnpm/react@19.2.4/node_modules/react/index.js",
+      "file": "react.js",
+      "fileHash": "29bade4b",
+      "needsInterop": true
+    },
+    "react-dom/client": {
+      "src": "../../node_modules/.pnpm/react-dom@19.2.4_react@19.2.4/node_modules/react-dom/client.js",
+      "file": "react-dom_client.js",
+      "fileHash": "2b783370",
+      "needsInterop": true
+    },
+    "react-router": {
+      "src": "../../node_modules/.pnpm/react-router@7.14.0_react-d_a34f6db480c681a06c552b25edc3edee/node_modules/react-router/dist/development/index.mjs",
+      "file": "react-router.js",
+      "fileHash": "0d1a5f63",
+      "needsInterop": false
+    },
+    "react-helmet-async": {
+      "src": "../../node_modules/.pnpm/react-helmet-async@2.0.5_react@19.2.4/node_modules/react-helmet-async/lib/index.esm.js",
+      "file": "react-helmet-async.js",
+      "fileHash": "7cc32ae5",
+      "needsInterop": false
+    },
+    "@fullcalendar/react": {
+      "src": "../../node_modules/.pnpm/@fullcalendar+react@6.1.20__11fa8aac694ec03accbdb4f207418495/node_modules/@fullcalendar/react/dist/index.js",
+      "file": "@fullcalendar_react.js",
+      "fileHash": "c07b9dd9",
+      "needsInterop": false
+    },
+    "@fullcalendar/daygrid": {
+      "src": "../../node_modules/.pnpm/@fullcalendar+daygrid@6.1.20_@fullcalendar+core@6.1.20/node_modules/@fullcalendar/daygrid/index.js",
+      "file": "@fullcalendar_daygrid.js",
+      "fileHash": "202b2324",
+      "needsInterop": false
+    },
+    "@fullcalendar/timegrid": {
+      "src": "../../node_modules/.pnpm/@fullcalendar+timegrid@6.1.20_@fullcalendar+core@6.1.20/node_modules/@fullcalendar/timegrid/index.js",
+      "file": "@fullcalendar_timegrid.js",
+      "fileHash": "5fe56754",
+      "needsInterop": false
+    },
+    "@fullcalendar/interaction": {
+      "src": "../../node_modules/.pnpm/@fullcalendar+interaction@6.1.20_@fullcalendar+core@6.1.20/node_modules/@fullcalendar/interaction/index.js",
+      "file": "@fullcalendar_interaction.js",
+      "fileHash": "663091ba",
+      "needsInterop": false
+    },
+    "react-apexcharts": {
+      "src": "../../node_modules/.pnpm/react-apexcharts@1.9.0_apexcharts@4.7.0_react@19.2.4/node_modules/react-apexcharts/dist/react-apexcharts.esm.js",
+      "file": "react-apexcharts.js",
+      "fileHash": "5a4491b2",
+      "needsInterop": false
+    },
+    "flatpickr": {
+      "src": "../../node_modules/.pnpm/flatpickr@4.6.13/node_modules/flatpickr/dist/esm/index.js",
+      "file": "flatpickr.js",
+      "fileHash": "c4f9ba5d",
+      "needsInterop": false
+    },
+    "tailwind-merge": {
+      "src": "../../node_modules/.pnpm/tailwind-merge@3.5.0/node_modules/tailwind-merge/dist/bundle-mjs.mjs",
+      "file": "tailwind-merge.js",
+      "fileHash": "e01a1553",
+      "needsInterop": false
+    },
+    "clsx": {
+      "src": "../../node_modules/.pnpm/clsx@2.1.1/node_modules/clsx/dist/clsx.mjs",
+      "file": "clsx.js",
+      "fileHash": "c59684ce",
+      "needsInterop": false
+    },
+    "react-dropzone": {
+      "src": "../../node_modules/.pnpm/react-dropzone@14.4.1_react@19.2.4/node_modules/react-dropzone/dist/es/index.js",
+      "file": "react-dropzone.js",
+      "fileHash": "85a5525b",
+      "needsInterop": false
+    },
+    "@react-jvectormap/core": {
+      "src": "../../node_modules/.pnpm/@react-jvectormap+core@1.0._2cea1e7892b6029226dee00837908914/node_modules/@react-jvectormap/core/dist/index.js",
+      "file": "@react-jvectormap_core.js",
+      "fileHash": "167c272a",
+      "needsInterop": true
+    },
+    "@react-jvectormap/world": {
+      "src": "../../node_modules/.pnpm/@react-jvectormap+world@1.1.2/node_modules/@react-jvectormap/world/dist/index.js",
+      "file": "@react-jvectormap_world.js",
+      "fileHash": "cf13e33b",
+      "needsInterop": false
+    }
+  },
+  "chunks": {
+    "chunk-TAMZS32D": {
+      "file": "chunk-TAMZS32D.js"
+    },
+    "chunk-G3QURX26": {
+      "file": "chunk-G3QURX26.js"
+    },
+    "chunk-OSF2XACL": {
+      "file": "chunk-OSF2XACL.js"
+    },
+    "chunk-XYWZ5L3S": {
+      "file": "chunk-XYWZ5L3S.js"
+    },
+    "chunk-RB4RQDM5": {
+      "file": "chunk-RB4RQDM5.js"
+    },
+    "chunk-EQCVQC35": {
+      "file": "chunk-EQCVQC35.js"
+    }
+  }
+}
