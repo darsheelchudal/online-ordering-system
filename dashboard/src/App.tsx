@@ -14,7 +14,7 @@ import BarChart from "./pages/Charts/BarChart";
 import Calendar from "./pages/Calendar";
 import BasicTables from "./pages/Tables/BasicTables";
 import FormElements from "./pages/Forms/FormElements";
-import Category from "./pages/Category/Category.tsx";
+import Category from "./pages/Custom/Category/Category.tsx";
 import Blank from "./pages/Blank";
 import AppLayout from "./layout/AppLayout";
 import {ScrollToTop} from "./components/common/ScrollToTop";
