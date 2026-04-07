@@ -5,10 +5,12 @@ import Label from "../form/Label";
 import Input from "../form/input/InputField";
 import Checkbox from "../form/input/Checkbox";
 import Button from "../ui/button/Button";
+import {useNavigate} from "react-router";
 
 export default function SignInForm() {
     const [showPassword, setShowPassword] = useState(false);
     const [isChecked, setIsChecked] = useState(false);
+    const navigate = useNavigate();
 
     const [formData, setFormData] = useState({email: "", password: ""});
     const [error, setError] = useState("");
@@ -40,6 +42,8 @@ export default function SignInForm() {
 
             // Store JWT Token and Role
             localStorage.setItem("token", data.result.token);
+
+            navigate("/");
 
 
         } catch (err) {
