@@ -32,13 +32,15 @@ export default function SignInForm() {
 
             const data = await response.json();
 
+            console.log(data);
+
             if (!response.ok) {
-                throw new Error(data.message);
+                throw new Error(data.message || "Login Failed");
             }
 
-            // Store JWT Token and Rule
-            localStorage.setItem("token", data.token);
-            localStorage.setItem("role", data.role);
+            // Store JWT Token and Role
+            localStorage.setItem("token", data.result.token);
+
 
         } catch (err) {
             setError((err as Error).message);
@@ -124,13 +126,20 @@ export default function SignInForm() {
                 </span>
                             </div>
                         </div>
-                        <form>
+
+                        {error && (
+                            <div className="p-3 mb-4 text-sm text-white bg-red-500 rounded-lg">
+                                {error}
+                            </div>
+                        )}
+                        <form onSubmit={handleLogin}>
                             <div className="space-y-6">
                                 <div>
                                     <Label>
                                         Email <span className="text-error-500">*</span>{" "}
                                     </Label>
-                                    <Input placeholder="info@gmail.com"/>
+                                    <Input name={`email`} type={`email`} placeholder="info@gmail.com"
+                                           value={formData.email} onChange={handleInputChange}/>
                                 </div>
                                 <div>
                                     <Label>
@@ -139,7 +148,11 @@ export default function SignInForm() {
                                     <div className="relative">
                                         <Input
                                             type={showPassword ? "text" : "password"}
+                                            name={`password`}
                                             placeholder="Enter your password"
+                                            value={formData.password}
+                                            onChange={handleInputChange}
+
                                         />
                                         <span
                                             onClick={() => setShowPassword(!showPassword)}
@@ -169,8 +182,8 @@ export default function SignInForm() {
                                     </Link>
                                 </div>
                                 <div>
-                                    <Button className="w-full" size="sm">
-                                        Sign in
+                                    <Button className="w-full" size="sm" disabled={loading}>
+                                        {loading ? "Signing in..." : "Sign in"}
                                     </Button>
                                 </div>
                             </div>
