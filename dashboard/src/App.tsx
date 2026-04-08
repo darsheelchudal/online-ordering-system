@@ -14,13 +14,15 @@ import BarChart from "./pages/Charts/BarChart";
 import Calendar from "./pages/Calendar";
 import BasicTables from "./pages/Tables/BasicTables";
 import FormElements from "./pages/Forms/FormElements";
-import Category from "./pages/Category/Category.tsx";
 import Blank from "./pages/Blank";
 import AppLayout from "./layout/AppLayout";
 import {ScrollToTop} from "./components/common/ScrollToTop";
 import Home from "./pages/Dashboard/Home";
 
 import ProtectedRoute from "./components/auth/ProtectedRoute.tsx";
+import Product from "./pages/Custom/Product/Product.tsx";
+import Category from "./pages/Custom/Category/Category.tsx";
+
 
 export default function App() {
     return (
@@ -44,6 +46,7 @@ export default function App() {
                             <Route path="/form-elements" element={<FormElements/>}/>
 
                             <Route path="/category" element={<Category/>}/>
+                            <Route path="/product" element={<Product/>}/>
 
                             {/* Tables */}
                             <Route path="/basic-tables" element={<BasicTables/>}/>

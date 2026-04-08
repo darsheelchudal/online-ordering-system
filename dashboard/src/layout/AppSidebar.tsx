@@ -52,6 +52,11 @@ const navItems: NavItem[] = [
         path: "/category"
     },
     {
+        icon: <ListIcon/>,
+        name: "Product",
+        path: "/product"
+    },
+    {
         name: "Tables",
         icon: <TableIcon/>,
         subItems: [{name: "Basic Tables", path: "/basic-tables", pro: false}],
