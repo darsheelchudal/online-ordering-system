@@ -69,7 +69,7 @@ const Product = () => {
                             $599
                         </td>
                         <td className="px-6 py-4">
-                            <a href="#" className="font-medium text-fg-danger hover:underline">Remove</a>
+                            <a href="#" className="font-medium text-red-800 hover:underline">Remove</a>
                         </td>
                     </tr>
                     <tr className="bg-neutral-primary-soft border-b border-default hover:bg-neutral-secondary-medium">
@@ -114,7 +114,7 @@ const Product = () => {
                             $2499
                         </td>
                         <td className="px-6 py-4">
-                            <a href="#" className="font-medium text-fg-danger hover:underline">Remove</a>
+                            <a href="#" className="font-medium text-red-800 hover:underline">Remove</a>
                         </td>
                     </tr>
                     <tr className="bg-neutral-primary-soft border-b border-default hover:bg-neutral-secondary-medium">
@@ -160,7 +160,7 @@ const Product = () => {
                             $999
                         </td>
                         <td className="px-6 py-4">
-                            <a href="#" className="font-medium text-fg-danger hover:underline">Remove</a>
+                            <a href="#" className="font-medium text-red-800 hover:underline">Remove</a>
                         </td>
                     </tr>
                     </tbody>
