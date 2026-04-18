@@ -86,7 +86,7 @@ const Product = () => {
                                         {product.category_id}
                                     </td>
                                     <td className="px-6 py-4 font-semibold text-heading">
-                                        {product.created_at}
+                                        {new Date(product.created_at).toLocaleDateString()}
                                     </td>
                                     <td className="px-6 py-4">
                                         <a href="#" className="font-medium text-red-800 hover:underline">Remove</a>
