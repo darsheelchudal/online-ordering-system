@@ -49,6 +49,9 @@ const Product = () => {
                             Stock Quantity
                         </th>
                         <th scope="col" className="px-6 py-3 font-medium">
+                            Category
+                        </th>
+                        <th scope="col" className="px-6 py-3 font-medium">
                             Created At
                         </th>
                         <th scope="col" className="px-6 py-3 font-medium">
@@ -75,40 +78,11 @@ const Product = () => {
                                     <td className="px-6 py-4 font-semibold text-heading">
                                         {product.price}
                                     </td>
-                                    <td className="px-6 py-4">
-                                        <form className="max-w-xs mx-auto">
-                                            <label htmlFor="counter-input-1" className="sr-only">Choose
-                                                quantity:</label>
-                                            <div className="relative flex items-center">
-                                                <button type="button" id="decrement-button-1"
-                                                        data-input-counter-decrement="counter-input-1"
-                                                        className="flex items-center justify-center text-body bg-neutral-secondary-medium box-border border border-default-medium hover:bg-neutral-tertiary-medium hover:text-heading focus:ring-4 focus:ring-neutral-tertiary rounded-full text-sm focus:outline-none h-6 w-6">
-                                                    <svg className="w-3 h-3 text-heading" aria-hidden="true"
-                                                         xmlns="http://www.w3.org/2000/svg" width="24" height="24"
-                                                         fill="none"
-                                                         viewBox="0 0 24 24">
-                                                        <path stroke="currentColor" stroke-linecap="round"
-                                                              stroke-linejoin="round"
-                                                              stroke-width="2" d="M5 12h14"/>
-                                                    </svg>
-                                                </button>
-                                                <input type="text" id="counter-input-1" data-input-counter
-                                                       className="shrink-0 text-heading border-0 bg-transparent text-sm font-normal focus:outline-none focus:ring-0 max-w-[2.5rem] text-center"
-                                                       placeholder="" value={product.stockquantity} required/>
-                                                <button type="button" id="increment-button-1"
-                                                        data-input-counter-increment="counter-input-1"
-                                                        className="flex items-center justify-center text-body bg-neutral-secondary-medium box-border border border-default-medium hover:bg-neutral-tertiary-medium hover:text-heading focus:ring-4 focus:ring-neutral-tertiary rounded-full text-sm focus:outline-none h-6 w-6">
-                                                    <svg className="w-3 h-3 text-heading" aria-hidden="true"
-                                                         xmlns="http://www.w3.org/2000/svg" width="24" height="24"
-                                                         fill="none"
-                                                         viewBox="0 0 24 24">
-                                                        <path stroke="currentColor" stroke-linecap="round"
-                                                              stroke-linejoin="round"
-                                                              stroke-width="2" d="M5 12h14m-7 7V5"/>
-                                                    </svg>
-                                                </button>
-                                            </div>
-                                        </form>
+                                    <td className="px-6 py-4 font-semibold">
+                                        {product.stockquantity}
+                                    </td>
+                                    <td className="px-6 py-4 font-semibold">
+                                        {product.category_id}
                                     </td>
                                     <td className="px-6 py-4 font-semibold text-heading">
                                         {product.created_at}
