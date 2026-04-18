@@ -23,6 +23,7 @@ const Product = () => {
             })
     }, []);
 
+    console.log(products);
 
     if (loading) return <div className="p-10 text-center">Loading products...</div>;
 
@@ -52,6 +53,9 @@ const Product = () => {
                         </th>
                         <th scope="col" className="px-6 py-3 font-medium">
                             Action
+                        </th>
+                        <th scope="col" className="px-6 py-3 font-medium">
+                            Status
                         </th>
                     </tr>
                     </thead>
@@ -111,6 +115,19 @@ const Product = () => {
                                     </td>
                                     <td className="px-6 py-4">
                                         <a href="#" className="font-medium text-red-800 hover:underline">Remove</a>
+                                    </td>
+                                    <td className="px-6 py-4">
+                                        {product.is_active ? (
+                                            <span
+                                                className="bg-green-100 text-green-700 px-2 py-1 rounded-full text-xs font-medium">
+                                                Active
+                                            </span>
+                                        ) : (
+                                            <span
+                                                className="bg-neutral-200 text-neutral-600 px-2 py-1 rounded-full text-xs font-medium">
+                                                Inactive
+                                            </span>
+                                        )}
                                     </td>
                                 </tr>
                             )
