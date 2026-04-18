@@ -1,6 +1,8 @@
 import {useState, useEffect} from "react";
 import {ProductType} from "../../../types/product.ts";
 import Switch from "../../../components/form/switch/Switch.tsx";
+import {FaEdit} from "react-icons/fa";
+import {MdDelete} from "react-icons/md";
 
 const Product = () => {
     const [products, setProducts] = useState<ProductType[]>([]);
@@ -32,9 +34,9 @@ const Product = () => {
 
     return (
         <>
-
             <div
                 className="relative overflow-x-auto bg-neutral-primary-soft shadow-xs rounded-base border border-default">
+
                 <table className="w-full text-sm text-left rtl:text-right text-body">
                     <thead className="text-sm text-body bg-neutral-secondary-medium border-b border-default-medium">
                     <tr>
@@ -95,8 +97,10 @@ const Product = () => {
                                     <td className="px-6 py-4 font-semibold text-heading">
                                         {new Date(product.created_at).toLocaleDateString()}
                                     </td>
-                                    <td className="px-6 py-4">
-                                        <a href="#" className="font-medium text-red-800 hover:underline">Remove</a>
+                                    <td className="px-6 py-4 flex gap-2">
+                                        <FaEdit size={20} className={`text-blue-500`}/>
+                                        <MdDelete size={20} className={`text-red-600`}/>
+
                                     </td>
                                     <td className="px-6 py-4">
                                         {
