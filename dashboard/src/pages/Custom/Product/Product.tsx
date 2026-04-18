@@ -29,6 +29,31 @@ const Product = () => {
 
     console.log(products);
 
+    const handleStatusToggle = async (product_id: number, currentStatus: boolean) => {
+        const newStatus = !currentStatus;
+
+        try {
+            const response = await fetch(`http://localhost:8000/api/product/${product_id}`, {
+                method: "PUT",
+                headers: {'Content-type': 'application/json'},
+                body: JSON.stringify({is_active: newStatus})
+            })
+
+            if (response.ok) {
+                // Update the Local State (UI)
+                setProducts((prevState) => {
+                    return prevState.map((prev) => {
+                        return prev.product_id === product_id ? {...prev, is_active: newStatus} : prev;
+                    })
+                })
+            } else {
+                alert("Failed to update status on the server.");
+            }
+        } catch (err) {
+            console.log((err as Error).message);
+        }
+    }
+
     if (loading) return <div className="p-10 text-center">Loading products...</div>;
 
 
@@ -103,23 +128,13 @@ const Product = () => {
 
                                     </td>
                                     <td className="px-6 py-4">
-                                        {
-                                            product.is_active ? (
-                                                    <Switch
-                                                        label="Active"
-                                                        defaultChecked={true}
-                                                        // onChange={handleSwitchChange}
-                                                    />
-                                                )
-                                                :
-                                                (
-                                                    <Switch
-                                                        label="Inactive"
-                                                        defaultChecked={false}
-                                                        // onChange={handleSwitchChange}
-                                                    />
-                                                )
-                                        }
+
+                                        <Switch
+                                            label={product.is_active ? "Active" : "Inactive"}
+                                            defaultChecked={product.is_active}
+                                            onChange={() => handleStatusToggle(product.product_id, product.is_active)}
+                                        />
+
 
                                     </td>
                                 </tr>
