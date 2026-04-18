@@ -1,0 +1,12 @@
+export interface ProductType {
+    product_id : number;
+    name : string;
+    price : number;
+    stockquantity: number;
+    category_id : number;
+    supplier_id : number;
+    description : string;
+    is_active: boolean;
+    created_at : Date;
+    updated_at : Date;
+}
