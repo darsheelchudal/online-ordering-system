@@ -53,6 +53,9 @@ const Product = () => {
                             Category
                         </th>
                         <th scope="col" className="px-6 py-3 font-medium">
+                            Supplier
+                        </th>
+                        <th scope="col" className="px-6 py-3 font-medium">
                             Created At
                         </th>
                         <th scope="col" className="px-6 py-3 font-medium">
@@ -84,6 +87,9 @@ const Product = () => {
                                     </td>
                                     <td className="px-6 py-4 font-semibold">
                                         {product.category_id}
+                                    </td>
+                                    <td className="px-6 py-4 font-semibold">
+                                        {product.supplier_id}
                                     </td>
                                     <td className="px-6 py-4 font-semibold text-heading">
                                         {new Date(product.created_at).toLocaleDateString()}
