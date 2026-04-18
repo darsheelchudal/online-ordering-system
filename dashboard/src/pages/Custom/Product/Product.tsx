@@ -34,7 +34,7 @@ const Product = () => {
 
         try {
             const response = await fetch(`http://localhost:8000/api/product/${product_id}`, {
-                method: "PUT",
+                method: "PATCH",
                 headers: {'Content-type': 'application/json'},
                 body: JSON.stringify({is_active: newStatus})
             })
