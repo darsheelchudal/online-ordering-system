@@ -1,7 +1,8 @@
 import {useState, useEffect} from "react";
+import {ProductType} from "../../../types/product.ts";
 
 const Product = () => {
-    const [products, setProducts] = useState([]);
+    const [products, setProducts] = useState<ProductType[]>([]);
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {
@@ -13,7 +14,7 @@ const Product = () => {
                     )
                 }
             )
-            .then((data) => {
+            .then((data: ProductType[]) => {
                 setProducts(data);
                 setLoading(false);
             })
