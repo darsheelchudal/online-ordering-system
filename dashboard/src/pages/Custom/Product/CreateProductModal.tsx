@@ -4,7 +4,7 @@ import {CategoryType} from "../../../types/category.ts";
 import {SupplierType} from "../../../types/supplier.ts";
 
 
-const ProductModal = ({onClose}: { onClose: () => void }) => {
+const CreateProductModal = ({onClose}: { onClose: () => void }) => {
     const [categories, setCategories] = useState<CategoryType[]>([]);
     const [suppliers, setSuppliers] = useState<SupplierType[]>([]);
 
@@ -20,6 +20,38 @@ const ProductModal = ({onClose}: { onClose: () => void }) => {
             .catch((err) => console.log((err as Error).message));
     }, [])
 
+    const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+        e.preventDefault();
+
+        const formData = new FormData(e.currentTarget);
+
+        const data = {
+            name: formData.get("name"),
+            price: formData.get("price"),
+            stockquantity: formData.get("stockquantity"),
+            category_id: formData.get("category_id"),
+            supplier_id: formData.get("supplier_id"),
+            description: formData.get("description")
+        };
+
+        try {
+            const response = await fetch("http://localhost:8000/api/product", {
+                method: "POST",
+                headers: {"Content-Type": "application/json"},
+                body: JSON.stringify(data)
+            })
+
+            if (response.ok) {
+                alert("Product created successfully. ");
+            } else {
+                alert("Product creation failed. ");
+            }
+        } catch (err) {
+            console.log((err as Error).message);
+        }
+
+    }
+
     return (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
             <div className="bg-white rounded-lg w-full max-w-lg p-5">
@@ -33,7 +65,7 @@ const ProductModal = ({onClose}: { onClose: () => void }) => {
                 </div>
 
                 {/* Body */}
-                <form className="space-y-4 mt-4">
+                <form className="space-y-4 mt-4" onSubmit={handleSubmit}>
 
                     {/* Name */}
                     <div>
@@ -153,4 +185,4 @@ const ProductModal = ({onClose}: { onClose: () => void }) => {
     );
 };
 
-export default ProductModal;
+export default CreateProductModal;

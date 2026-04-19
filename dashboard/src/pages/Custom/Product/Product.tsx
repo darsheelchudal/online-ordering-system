@@ -4,7 +4,7 @@ import Switch from "../../../components/form/switch/Switch.tsx";
 import {FaEdit} from "react-icons/fa";
 import {MdCreateNewFolder, MdDelete} from "react-icons/md";
 import Button from "../../../components/ui/button/Button.tsx";
-import ProductModal from "./ProductModal.tsx";
+import CreateProductModal from "./CreateProductModal.tsx";
 
 const Product = () => {
     const [products, setProducts] = useState<ProductType[]>([]);
@@ -70,7 +70,7 @@ const Product = () => {
                 </Button>
             </div>
 
-            {isOpen && <ProductModal onClose={() => setIsOpen(false)}/>}
+            {isOpen && <CreateProductModal onClose={() => setIsOpen(false)}/>}
 
             <div
                 className="relative overflow-x-auto bg-neutral-primary-soft shadow-xs rounded-base border border-default">
