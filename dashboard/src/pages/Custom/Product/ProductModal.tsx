@@ -12,6 +12,9 @@ const ProductModal = ({onClose}: { onClose: () => void }) => {
             .then((data: CategoryType[]) => setCategories(data))
             .catch((err) => console.log((err as Error).message));
 
+        fetch("http://localhost:8000/api/supplier")
+            .then((response) => response.json())
+            .
     }, [])
 
     return (
