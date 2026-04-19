@@ -1,10 +1,12 @@
 import Button from "../../../components/ui/button/Button.tsx";
 import {useEffect, useState} from "react";
 import {CategoryType} from "../../../types/category.ts";
+import {SupplierType} from "../../../types/supplier.ts";
 
 
 const ProductModal = ({onClose}: { onClose: () => void }) => {
     const [categories, setCategories] = useState<CategoryType[]>([]);
+    const [suppliers, setSuppliers] = useState<SupplierType[]>([]);
 
     useEffect(() => {
         fetch("http://localhost:8000/api/category")
@@ -14,7 +16,8 @@ const ProductModal = ({onClose}: { onClose: () => void }) => {
 
         fetch("http://localhost:8000/api/supplier")
             .then((response) => response.json())
-            .
+            .then((data : SupplierType[])=> setSuppliers(data))
+            .catch((err) => console.log((err as Error).message));
     }, [])
 
     return (
@@ -101,6 +104,13 @@ const ProductModal = ({onClose}: { onClose: () => void }) => {
                                 className="w-full border px-3 py-2 rounded"
                             >
                                 <option value="">Select Supplier</option>
+                                {
+                                    suppliers.map((supplier : SupplierType) => {
+                                        return (
+                                            <option key={supplier.supplier_id} value={supplier.supplier_id}>{supplier.name}</option>
+                                        )
+                                    })
+                                }
                                 <option value="1">Supplier A</option>
                                 <option value="2">Supplier B</option>
                                 <option value="3">Supplier C</option>

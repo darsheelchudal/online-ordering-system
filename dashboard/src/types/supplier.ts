@@ -1,4 +1,4 @@
-export interface Supplier {
+export interface SupplierType {
     supplier_id: number;
     name: string;
     email: string;
