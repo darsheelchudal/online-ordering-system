@@ -1,12 +1,13 @@
 import Button from "../../../components/ui/button/Button.tsx";
-import {useEffect, useState} from "react";
-import {CategoryType} from "../../../types/category.ts";
-import {SupplierType} from "../../../types/supplier.ts";
+import { useEffect, useState } from "react";
+import { useNavigate } from "react-router";
+import { CategoryType } from "../../../types/category.ts";
+import { SupplierType } from "../../../types/supplier.ts";
 
-
-const CreateProduct = ({onClose}: { onClose: () => void }) => {
+const CreateProduct = () => {
     const [categories, setCategories] = useState<CategoryType[]>([]);
     const [suppliers, setSuppliers] = useState<SupplierType[]>([]);
+    const navigate = useNavigate();
 
     useEffect(() => {
         fetch("http://localhost:8000/api/category")
@@ -18,11 +19,10 @@ const CreateProduct = ({onClose}: { onClose: () => void }) => {
             .then((response) => response.json())
             .then((data: SupplierType[]) => setSuppliers(data))
             .catch((err) => console.log((err as Error).message));
-    }, [])
+    }, []);
 
     const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
-
         const formData = new FormData(e.currentTarget);
 
         const data = {
@@ -37,146 +37,153 @@ const CreateProduct = ({onClose}: { onClose: () => void }) => {
         try {
             const response = await fetch("http://localhost:8000/api/product", {
                 method: "POST",
-                headers: {"Content-Type": "application/json"},
+                headers: { "Content-Type": "application/json" },
                 body: JSON.stringify(data)
-            })
+            });
 
             if (response.ok) {
-                alert("Product created successfully. ");
+                alert("Product created successfully.");
+                navigate("/products"); // Redirect back to list
             } else {
-                alert("Product creation failed. ");
+                alert("Product creation failed.");
             }
         } catch (err) {
             console.log((err as Error).message);
         }
-
-    }
+    };
 
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
-            <div className="bg-white rounded-lg w-full max-w-lg p-5">
+        <div className="mx-auto max-w-270">
+            {/* Breadcrumb/Header area */}
+            <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                <h2 className="text-title-md2 font-semibold text-black dark:text-white">
+                    Add New Product
+                </h2>
+                <button
+                    onClick={() => navigate(-1)}
+                    className="text-primary hover:underline"
+                >
+                    &larr; Back to List
+                </button>
+            </div>
 
-                {/* Header */}
-                <div className="flex justify-between items-center border-b pb-3">
-                    <h3 className="text-lg font-semibold">
-                        Create New Product
+            {/* Main Form Card */}
+            <div className="rounded-sm border border-stroke bg-white shadow-default dark:border-strokedark dark:bg-boxdark">
+                <div className="border-b border-stroke py-4 px-6.5 dark:border-strokedark">
+                    <h3 className="font-medium text-black dark:text-white">
+                        Product Information
                     </h3>
-                    <button onClick={onClose}>✕</button>
                 </div>
 
-                {/* Body */}
-                <form className="space-y-4 mt-4" onSubmit={handleSubmit}>
-
-                    {/* Name */}
-                    <div>
-                        <label className="block text-sm mb-1">Name</label>
-                        <input
-                            type="text"
-                            name="name"
-                            className="w-full border px-3 py-2 rounded"
-                            placeholder="Product name"
-                        />
-                    </div>
-
-                    {/* Price + Stock */}
-                    <div className="grid grid-cols-2 gap-3">
-                        <div>
-                            <label className="block text-sm mb-1">Price</label>
+                <form onSubmit={handleSubmit} className="p-6.5">
+                    <div className="mb-4.5 flex flex-col gap-6 xl:flex-row">
+                        <div className="w-full xl:w-1/2">
+                            <label className="mb-2.5 block text-black dark:text-white">
+                                Product Name
+                            </label>
                             <input
                                 type="text"
-                                name="price"
-                                className="w-full border px-3 py-2 rounded"
-                                placeholder="Enter price"
+                                name="name"
+                                placeholder="Enter product name"
+                                className="w-full rounded border-[1.5px] border-stroke bg-transparent py-3 px-5 font-medium outline-none transition focus:border-primary active:border-primary disabled:cursor-default disabled:bg-whiter dark:border-form-strokedark dark:bg-form-input dark:focus:border-primary"
+                                required
                             />
                         </div>
 
-                        <div>
-                            <label className="block text-sm mb-1">
+                        <div className="w-full xl:w-1/4">
+                            <label className="mb-2.5 block text-black dark:text-white">
+                                Price
+                            </label>
+                            <input
+                                type="text"
+                                name="price"
+                                placeholder="0.00"
+                                className="w-full rounded border-[1.5px] border-stroke bg-transparent py-3 px-5 font-medium outline-none transition focus:border-primary active:border-primary dark:border-form-strokedark dark:bg-form-input dark:focus:border-primary"
+                                required
+                            />
+                        </div>
+
+                        <div className="w-full xl:w-1/4">
+                            <label className="mb-2.5 block text-black dark:text-white">
                                 Stock Quantity
                             </label>
                             <input
                                 type="number"
                                 name="stockQuantity"
-                                className="w-full border px-3 py-2 rounded"
-                                placeholder="Enter stock"
+                                placeholder="0"
+                                className="w-full rounded border-[1.5px] border-stroke bg-transparent py-3 px-5 font-medium outline-none transition focus:border-primary active:border-primary dark:border-form-strokedark dark:bg-form-input dark:focus:border-primary"
+                                required
                             />
                         </div>
                     </div>
 
-                    {/* Category + Supplier */}
-                    <div className="grid grid-cols-2 gap-3">
-
-                        {/* Category */}
-                        <div>
-                            <label className="text-sm mb-1">Category</label>
-                            <select
-                                name="category_id"
-                                className="w-full border px-3 py-2 rounded"
-                            >
-                                <option value="">Select Category</option>
-                                {
-                                    categories.map((category: CategoryType) => {
-                                        return (
-                                            <option key={category.category_id}
-                                                    value={category.category_id}>
-                                                {category.name}
-                                            </option>
-                                        )
-                                    })
-                                }
-
-                            </select>
+                    <div className="mb-4.5 flex flex-col gap-6 xl:flex-row">
+                        <div className="w-full xl:w-1/2">
+                            <label className="mb-2.5 block text-black dark:text-white">
+                                Category
+                            </label>
+                            <div className="relative z-20 bg-transparent dark:bg-form-input">
+                                <select
+                                    name="category_id"
+                                    className="relative z-20 w-full appearance-none rounded border border-stroke bg-transparent py-3 px-5 outline-none transition focus:border-primary active:border-primary dark:border-form-strokedark dark:bg-form-input"
+                                    required
+                                >
+                                    <option value="" disabled>Select Category</option>
+                                    {categories.map((cat) => (
+                                        <option key={cat.category_id} value={cat.category_id}>
+                                            {cat.name}
+                                        </option>
+                                    ))}
+                                </select>
+                            </div>
                         </div>
 
-                        {/* Supplier */}
-                        <div>
-                            <label className="text-sm mb-1">Supplier</label>
-                            <select
-                                name="supplier_id"
-                                className="w-full border px-3 py-2 rounded"
-                            >
-                                <option value="">Select Supplier</option>
-                                {
-                                    suppliers.map((supplier: SupplierType) => {
-                                        return (
-                                            <option key={supplier.supplier_id}
-                                                    value={supplier.supplier_id}>{supplier.name}</option>
-                                        )
-                                    })
-                                }
-
-                            </select>
+                        <div className="w-full xl:w-1/2">
+                            <label className="mb-2.5 block text-black dark:text-white">
+                                Supplier
+                            </label>
+                            <div className="relative z-20 bg-transparent dark:bg-form-input">
+                                <select
+                                    name="supplier_id"
+                                    className="relative z-20 w-full appearance-none rounded border border-stroke bg-transparent py-3 px-5 outline-none transition focus:border-primary active:border-primary dark:border-form-strokedark dark:bg-form-input"
+                                    required
+                                >
+                                    <option value="" disabled>Select Supplier</option>
+                                    {suppliers.map((sup) => (
+                                        <option key={sup.supplier_id} value={sup.supplier_id}>
+                                            {sup.name}
+                                        </option>
+                                    ))}
+                                </select>
+                            </div>
                         </div>
-
                     </div>
 
-                    {/* Description */}
-                    <div>
-                        <label className="block text-sm mb-1">
+                    <div className="mb-6">
+                        <label className="mb-2.5 block text-black dark:text-white">
                             Description
                         </label>
                         <textarea
+                            rows={6}
                             name="description"
-                            className="w-full border px-3 py-2 rounded"
-                            placeholder="Write product description..."
-                        />
+                            placeholder="Type product description"
+                            className="w-full rounded border-[1.5px] border-stroke bg-transparent py-3 px-5 font-medium outline-none transition focus:border-primary active:border-primary dark:border-form-strokedark dark:bg-form-input dark:focus:border-primary"
+                        ></textarea>
                     </div>
 
-                    {/* Footer */}
-                    <div className="flex justify-end gap-3 pt-3 border-t">
+                    <div className="flex justify-end gap-4.5">
                         <button
                             type="button"
-                            onClick={onClose}
-                            className="px-4 py-2 border rounded"
+                            onClick={() => navigate(-1)}
+                            className="flex justify-center rounded border border-stroke py-2 px-6 font-medium text-black hover:shadow-1 dark:border-strokedark dark:text-white"
                         >
                             Cancel
                         </button>
-
                         <Button
                             variant="primary"
-                            className="text-white px-4 py-2 rounded"
+                            className="flex justify-center rounded bg-primary py-2 px-6 font-medium text-gray hover:bg-opacity-90"
                         >
-                            Add Product
+                            Save Product
                         </Button>
                     </div>
                 </form>

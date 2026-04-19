@@ -4,12 +4,11 @@ import Switch from "../../../components/form/switch/Switch.tsx";
 import {FaEdit} from "react-icons/fa";
 import {MdCreateNewFolder, MdDelete} from "react-icons/md";
 import Button from "../../../components/ui/button/Button.tsx";
-import CreateProduct from "./CreateProduct.tsx";
+import {Link} from "react-router";
 
 const Product = () => {
     const [products, setProducts] = useState<ProductType[]>([]);
     const [loading, setLoading] = useState(true);
-    const [isOpen, setIsOpen] = useState(false);
 
     useEffect(() => {
         fetch("http://localhost:8000/api/product")
@@ -79,14 +78,14 @@ const Product = () => {
     return (
         <>
             <div className="p-2 flex justify-end">
-                <Button onClick={() => {
-                    setIsOpen(true)
-                }} size="sm" variant="primary">
+                <Link to={`/createProduct`}>
+                <Button size="sm" variant="primary">
                     Add <MdCreateNewFolder size={20}/>
                 </Button>
+                </Link>
             </div>
 
-            {isOpen && <CreateProduct onClose={() => setIsOpen(false)}/>}
+
 
 
             <div
