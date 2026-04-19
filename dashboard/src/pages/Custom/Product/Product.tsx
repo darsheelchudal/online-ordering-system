@@ -88,6 +88,7 @@ const Product = () => {
 
             {isOpen && <CreateProduct onClose={() => setIsOpen(false)}/>}
 
+
             <div
                 className="relative overflow-x-auto bg-neutral-primary-soft shadow-xs rounded-base border border-default">
 
@@ -152,8 +153,8 @@ const Product = () => {
                                         {new Date(product.created_at).toLocaleDateString()}
                                     </td>
                                     <td className="px-6 py-4 flex gap-2">
-                                        <FaEdit size={20} className={`text-blue-500 hover: cursor-pointer`}/>
-                                        <MdDelete size={20} className={`text-red-600 hover:cursor-pointer`}
+                                        <FaEdit size={20} className={`text-blue-500 cursor-pointer`}/>
+                                        <MdDelete size={20} className={`text-red-600 cursor-pointer`}
                                                   onClick={() => handleDelete(product.product_id)}/>
 
                                     </td>
