@@ -28,7 +28,7 @@ const CreateProduct = ({onClose}: { onClose: () => void }) => {
         const data = {
             name: formData.get("name"),
             price: formData.get("price"),
-            stockquantity: formData.get("stockquantity"),
+            stockQuantity: Number(formData.get("stockQuantity")),
             category_id: formData.get("category_id"),
             supplier_id: formData.get("supplier_id"),
             description: formData.get("description")
@@ -83,7 +83,7 @@ const CreateProduct = ({onClose}: { onClose: () => void }) => {
                         <div>
                             <label className="block text-sm mb-1">Price</label>
                             <input
-                                type="number"
+                                type="text"
                                 name="price"
                                 className="w-full border px-3 py-2 rounded"
                                 placeholder="Enter price"
@@ -96,7 +96,7 @@ const CreateProduct = ({onClose}: { onClose: () => void }) => {
                             </label>
                             <input
                                 type="number"
-                                name="stockquantity"
+                                name="stockQuantity"
                                 className="w-full border px-3 py-2 rounded"
                                 placeholder="Enter stock"
                             />
