@@ -4,7 +4,7 @@ import Switch from "../../../components/form/switch/Switch.tsx";
 import {FaEdit} from "react-icons/fa";
 import {MdCreateNewFolder, MdDelete} from "react-icons/md";
 import Button from "../../../components/ui/button/Button.tsx";
-import CreateProductModal from "./CreateProductModal.tsx";
+import CreateProduct from "./CreateProduct.tsx";
 
 const Product = () => {
     const [products, setProducts] = useState<ProductType[]>([]);
@@ -57,6 +57,22 @@ const Product = () => {
         }
     }
 
+    const handleDelete = async (product_id: number) => {
+        try {
+            const response = await fetch(`http://localhost:8000/api/product/${product_id}`, {
+                method: "DELETE"
+            });
+
+            if (response.ok) {
+                alert("Producte Deleted Successful. ");
+            } else {
+                alert("Product deletion failed. ");
+            }
+        } catch (err) {
+            console.log((err as Error).message);
+        }
+    }
+
     if (loading) return <div className="p-10 text-center">Loading products...</div>;
 
 
@@ -70,7 +86,7 @@ const Product = () => {
                 </Button>
             </div>
 
-            {isOpen && <CreateProductModal onClose={() => setIsOpen(false)}/>}
+            {isOpen && <CreateProduct onClose={() => setIsOpen(false)}/>}
 
             <div
                 className="relative overflow-x-auto bg-neutral-primary-soft shadow-xs rounded-base border border-default">
@@ -136,8 +152,9 @@ const Product = () => {
                                         {new Date(product.created_at).toLocaleDateString()}
                                     </td>
                                     <td className="px-6 py-4 flex gap-2">
-                                        <FaEdit size={20} className={`text-blue-500`}/>
-                                        <MdDelete size={20} className={`text-red-600`}/>
+                                        <FaEdit size={20} className={`text-blue-500 hover: cursor-pointer`}/>
+                                        <MdDelete size={20} className={`text-red-600 hover:cursor-pointer`}
+                                                  onClick={() => handleDelete(product.product_id)}/>
 
                                     </td>
                                     <td className="px-6 py-4">

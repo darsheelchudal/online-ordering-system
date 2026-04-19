@@ -4,7 +4,7 @@ import {CategoryType} from "../../../types/category.ts";
 import {SupplierType} from "../../../types/supplier.ts";
 
 
-const CreateProductModal = ({onClose}: { onClose: () => void }) => {
+const CreateProduct = ({onClose}: { onClose: () => void }) => {
     const [categories, setCategories] = useState<CategoryType[]>([]);
     const [suppliers, setSuppliers] = useState<SupplierType[]>([]);
 
@@ -96,7 +96,7 @@ const CreateProductModal = ({onClose}: { onClose: () => void }) => {
                             </label>
                             <input
                                 type="number"
-                                name="stockQuantity"
+                                name="stockquantity "
                                 className="w-full border px-3 py-2 rounded"
                                 placeholder="Enter stock"
                             />
@@ -185,4 +185,4 @@ const CreateProductModal = ({onClose}: { onClose: () => void }) => {
     );
 };
 
-export default CreateProductModal;
+export default CreateProduct;
