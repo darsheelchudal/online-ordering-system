@@ -1,6 +1,19 @@
 import Button from "../../../components/ui/button/Button.tsx";
+import {useEffect, useState} from "react";
+
+
 
 const ProductModal = ({onClose}: { onClose: () => void }) => {
+
+    const [category, setCategory] = useState([]);
+
+    useEffect(() => {
+        fetch("http://localhost:8000/api/category")
+            .then((response) => response.json())
+            .then((data) => )
+
+    }, [])
+
     return (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
             <div className="bg-white rounded-lg w-full max-w-lg p-5">
@@ -54,29 +67,35 @@ const ProductModal = ({onClose}: { onClose: () => void }) => {
 
                     {/* Category + Supplier */}
                     <div className="grid grid-cols-2 gap-3">
+
+                        {/* Category */}
                         <div>
-                            <label className="block text-sm mb-1">
-                                Category ID
-                            </label>
-                            <input
-                                type="number"
+                            <label className="text-sm mb-1">Category</label>
+                            <select
                                 name="category_id"
                                 className="w-full border px-3 py-2 rounded"
-                                placeholder="Category ID"
-                            />
+                            >
+                                <option value="">Select Category</option>
+                                <option value="1">Electronics</option>
+                                <option value="2">Clothing</option>
+                                <option value="3">Food</option>
+                            </select>
                         </div>
 
+                        {/* Supplier */}
                         <div>
-                            <label className="block text-sm mb-1">
-                                Supplier ID
-                            </label>
-                            <input
-                                type="number"
+                            <label className="text-sm mb-1">Supplier</label>
+                            <select
                                 name="supplier_id"
                                 className="w-full border px-3 py-2 rounded"
-                                placeholder="Supplier ID"
-                            />
+                            >
+                                <option value="">Select Supplier</option>
+                                <option value="1">Supplier A</option>
+                                <option value="2">Supplier B</option>
+                                <option value="3">Supplier C</option>
+                            </select>
                         </div>
+
                     </div>
 
                     {/* Description */}
