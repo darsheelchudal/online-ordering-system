@@ -2,9 +2,11 @@ import {useState, useEffect} from "react";
 import {ProductType} from "../../../types/product.ts";
 import Switch from "../../../components/form/switch/Switch.tsx";
 import {FaEdit} from "react-icons/fa";
-import {MdDelete} from "react-icons/md";
+import {MdCreateNewFolder, MdDelete} from "react-icons/md";
+import Button from "../../../components/ui/button/Button.tsx";
+import {Link} from "react-router";
 
-const Product = () => {
+const ProductTable = () => {
     const [products, setProducts] = useState<ProductType[]>([]);
     const [loading, setLoading] = useState(true);
 
@@ -54,11 +56,36 @@ const Product = () => {
         }
     }
 
+    const handleDelete = async (product_id: number) => {
+        try {
+            const response = await fetch(`http://localhost:8000/api/product/${product_id}`, {
+                method: "DELETE"
+            });
+
+            if (response.ok) {
+                alert("Product Deleted Successful. ");
+            } else {
+                alert("Product deletion failed. ");
+            }
+        } catch (err) {
+            console.log((err as Error).message);
+        }
+    }
+
     if (loading) return <div className="p-10 text-center">Loading products...</div>;
 
 
     return (
         <>
+            <div className="p-2 flex justify-end">
+                <Link to={`/createProduct`}>
+                    <Button size="sm" variant="primary">
+                        Add <MdCreateNewFolder size={20}/>
+                    </Button>
+                </Link>
+            </div>
+
+
             <div
                 className="relative overflow-x-auto bg-neutral-primary-soft shadow-xs rounded-base border border-default">
 
@@ -123,8 +150,11 @@ const Product = () => {
                                         {new Date(product.created_at).toLocaleDateString()}
                                     </td>
                                     <td className="px-6 py-4 flex gap-2">
-                                        <FaEdit size={20} className={`text-blue-500`}/>
-                                        <MdDelete size={20} className={`text-red-600`}/>
+                                        <Link to={`/updateProduct/${product.product_id}`}>
+                                            <FaEdit size={20} className={`text-blue-500 cursor-pointer`}/>
+                                        </Link>
+                                        <MdDelete size={20} className={`text-red-600 cursor-pointer`}
+                                                  onClick={() => handleDelete(product.product_id)}/>
 
                                     </td>
                                     <td className="px-6 py-4">
@@ -153,4 +183,4 @@ const Product = () => {
 }
 
 
-export default Product;
+export default ProductTable;
