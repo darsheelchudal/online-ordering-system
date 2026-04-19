@@ -2,6 +2,8 @@ import {useNavigate, useParams} from "react-router";
 import Button from "../../../components/ui/button/Button.tsx";
 import {useEffect, useState} from "react";
 import {ProductType} from "../../../types/product.ts";
+import {CategoryType} from "../../../types/category.ts";
+import {SupplierType} from "../../../types/supplier.ts";
 
 const UpdateProduct = () => {
     const params = useParams();
@@ -10,13 +12,27 @@ const UpdateProduct = () => {
     const navigate = useNavigate();
 
     const [product, setProduct] = useState<ProductType>();
+    const [categories, setCategories] = useState<CategoryType[]>([]);
+    const [suppliers, setSuppliers] = useState<SupplierType[]>([]);
+
 
     useEffect(() => {
         fetch(`http://localhost:8000/api/product/${product_id}`)
             .then((response) => response.json())
             .then((data) => setProduct(data))
             .catch((err) => console.log((err as Error).message));
+
+        fetch("http://localhost:8000/api/category")
+            .then((response) => response.json())
+            .then((data) => setCategories(data))
+            .catch((err) => console.log((err as Error).message));
+
+        fetch("http://localhost:8000/api/supplier")
+            .then((response) => response.json())
+            .then((data) => setSuppliers(data))
+            .catch((err) => console.log((err as Error).message));
     }, []);
+
 
     const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
         const {name, value} = e.target;
@@ -36,18 +52,22 @@ const UpdateProduct = () => {
     const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
 
-        if(!product) {
+        if (!product) {
             return;
         }
 
-        const {created_at , updated_at , ...productData} = product;
+        const {created_at, updated_at, ...productData} = product;
 
 
         try {
             const response = await fetch(`http://localhost:8000/api/product/${product_id}`, {
                 method: "PATCH",
                 headers: {"Content-Type": "application/json"},
-                body: JSON.stringify({...productData, price: Number(product?.price), stockquantity: Number(product?.price)})
+                body: JSON.stringify({
+                    ...productData,
+                    price: Number(product?.price),
+                    stockquantity: Number(product?.price)
+                })
             })
 
             if (response.ok) {
@@ -144,7 +164,12 @@ const UpdateProduct = () => {
                                 >
                                     <option>{product?.category_id}</option>
                                     <option value="" disabled>Select Category</option>
-
+                                    {
+                                        categories.map((category: CategoryType) => (
+                                            <option key={category?.category_id}
+                                                    value={category?.category_id}>{category?.name}</option>
+                                        ))
+                                    }
                                 </select>
                             </div>
 
@@ -159,6 +184,13 @@ const UpdateProduct = () => {
                                 >
                                     <option value="">{product?.supplier_id}</option>
                                     <option value="" disabled>Select Supplier</option>
+                                    {
+                                        suppliers.map((supplier: SupplierType) => (
+                                                <option key={supplier?.supplier_id}
+                                                        value={supplier?.supplier_id}>{supplier?.name}</option>
+                                            )
+                                        )
+                                    }
                                 </select>
                             </div>
 
