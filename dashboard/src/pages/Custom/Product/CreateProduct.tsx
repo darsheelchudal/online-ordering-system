@@ -43,7 +43,7 @@ const CreateProduct = () => {
 
             if (response.ok) {
                 alert("Product created successfully.");
-                navigate("/products"); // Redirect back to list
+                navigate("/product");
             } else {
                 alert("Product creation failed.");
             }

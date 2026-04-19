@@ -47,10 +47,13 @@ export default function App() {
                             {/* Forms */}
                             <Route path="/form-elements" element={<FormElements/>}/>
 
+
                             <Route path="/category" element={<Category/>}/>
+
+                            {/*Product*/}
                             <Route path="/product" element={<ProductTable/>}/>
                             <Route path="/createProduct" element={<CreateProduct/>}/>
-                            <Route path="/updateProduct" element={<UpdateProduct/>}/>
+                            <Route path="/updateProduct/:id" element={<UpdateProduct/>}/>
 
                             {/* Tables */}
                             <Route path="/basic-tables" element={<BasicTables/>}/>

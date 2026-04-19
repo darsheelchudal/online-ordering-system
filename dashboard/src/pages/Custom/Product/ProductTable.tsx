@@ -150,7 +150,7 @@ const ProductTable = () => {
                                         {new Date(product.created_at).toLocaleDateString()}
                                     </td>
                                     <td className="px-6 py-4 flex gap-2">
-                                        <Link to={`/updateProduct`}>
+                                        <Link to={`/updateProduct/${product.product_id}`}>
                                             <FaEdit size={20} className={`text-blue-500 cursor-pointer`}/>
                                         </Link>
                                         <MdDelete size={20} className={`text-red-600 cursor-pointer`}
