@@ -64,7 +64,7 @@ const Product = () => {
             });
 
             if (response.ok) {
-                alert("Producte Deleted Successful. ");
+                alert("Product Deleted Successful. ");
             } else {
                 alert("Product deletion failed. ");
             }

@@ -96,7 +96,7 @@ const CreateProduct = ({onClose}: { onClose: () => void }) => {
                             </label>
                             <input
                                 type="number"
-                                name="stockquantity "
+                                name="stockquantity"
                                 className="w-full border px-3 py-2 rounded"
                                 placeholder="Enter stock"
                             />
