@@ -1,0 +1,186 @@
+import {useState, useEffect} from "react";
+import {ProductType} from "../../../types/product.ts";
+import Switch from "../../../components/form/switch/Switch.tsx";
+import {FaEdit} from "react-icons/fa";
+import {MdCreateNewFolder, MdDelete} from "react-icons/md";
+import Button from "../../../components/ui/button/Button.tsx";
+import {Link} from "react-router";
+
+const ProductTable = () => {
+    const [products, setProducts] = useState<ProductType[]>([]);
+    const [loading, setLoading] = useState(true);
+
+    useEffect(() => {
+        fetch("http://localhost:8000/api/product")
+            .then((response) => {
+
+                    return (
+                        response.json()
+                    )
+                }
+            )
+            .then((data: ProductType[]) => {
+                setProducts(data);
+                setLoading(false);
+            })
+            .catch((err) => {
+                console.log(err);
+                setLoading(false);
+            })
+    }, []);
+
+    console.log(products);
+
+    const handleStatusToggle = async (product_id: number, currentStatus: boolean) => {
+        const newStatus = !currentStatus;
+
+        try {
+            const response = await fetch(`http://localhost:8000/api/product/${product_id}`, {
+                method: "PATCH",
+                headers: {'Content-type': 'application/json'},
+                body: JSON.stringify({is_active: newStatus})
+            })
+
+            if (response.ok) {
+                // Update the Local State (UI)
+                setProducts((prevState) => {
+                    return prevState.map((prev) => {
+                        return prev.product_id === product_id ? {...prev, is_active: newStatus} : prev;
+                    })
+                })
+            } else {
+                alert("Failed to update status on the server.");
+            }
+        } catch (err) {
+            console.log((err as Error).message);
+        }
+    }
+
+    const handleDelete = async (product_id: number) => {
+        try {
+            const response = await fetch(`http://localhost:8000/api/product/${product_id}`, {
+                method: "DELETE"
+            });
+
+            if (response.ok) {
+                alert("Product Deleted Successful. ");
+            } else {
+                alert("Product deletion failed. ");
+            }
+        } catch (err) {
+            console.log((err as Error).message);
+        }
+    }
+
+    if (loading) return <div className="p-10 text-center">Loading products...</div>;
+
+
+    return (
+        <>
+            <div className="p-2 flex justify-end">
+                <Link to={`/createProduct`}>
+                    <Button size="sm" variant="primary">
+                        Add <MdCreateNewFolder size={20}/>
+                    </Button>
+                </Link>
+            </div>
+
+
+            <div
+                className="relative overflow-x-auto bg-neutral-primary-soft shadow-xs rounded-base border border-default">
+
+                <table className="w-full text-sm text-left rtl:text-right text-body">
+                    <thead className="text-sm text-body bg-neutral-secondary-medium border-b border-default-medium">
+                    <tr>
+                        <th scope="col" className="px-6 py-3 font-medium">
+                            Product ID
+                        </th>
+                        <th scope="col" className="px-6 py-3 font-medium">
+                            Name
+                        </th>
+                        <th scope="col" className="px-6 py-3 font-medium">
+                            Price
+                        </th>
+                        <th scope="col" className="px-6 py-3 font-medium">
+                            Stock Quantity
+                        </th>
+                        <th scope="col" className="px-6 py-3 font-medium">
+                            Category
+                        </th>
+                        <th scope="col" className="px-6 py-3 font-medium">
+                            Supplier
+                        </th>
+                        <th scope="col" className="px-6 py-3 font-medium">
+                            Created At
+                        </th>
+                        <th scope="col" className="px-6 py-3 font-medium">
+                            Action
+                        </th>
+                        <th scope="col" className="px-6 py-3 font-medium">
+                            Status
+                        </th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    {
+                        products.map((product) => {
+                            return (
+                                <tr key={product.product_id}
+                                    className="bg-neutral-primary-soft border-b border-default hover:bg-neutral-secondary-medium">
+
+                                    <td className="p-4">
+                                        {product.product_id}
+                                    </td>
+                                    <td className="px-6 py-4 font-semibold text-heading">
+                                        {product.name}
+                                    </td>
+                                    <td className="px-6 py-4 font-semibold text-heading">
+                                        {product.price}
+                                    </td>
+                                    <td className="px-6 py-4 font-semibold">
+                                        {product.stockquantity}
+                                    </td>
+                                    <td className="px-6 py-4 font-semibold">
+                                        {product.category_id}
+                                    </td>
+                                    <td className="px-6 py-4 font-semibold">
+                                        {product.supplier_id}
+                                    </td>
+                                    <td className="px-6 py-4 font-semibold text-heading">
+                                        {new Date(product.created_at).toLocaleDateString()}
+                                    </td>
+                                    <td className="px-6 py-4 flex gap-2">
+                                        <Link to={`/updateProduct/${product.product_id}`}>
+                                            <FaEdit size={20} className={`text-blue-500 cursor-pointer`}/>
+                                        </Link>
+                                        <MdDelete size={20} className={`text-red-600 cursor-pointer`}
+                                                  onClick={() => handleDelete(product.product_id)}/>
+
+                                    </td>
+                                    <td className="px-6 py-4">
+
+                                        <Switch
+                                            label={product.is_active ? "Active" : "Inactive"}
+                                            defaultChecked={product.is_active}
+                                            onChange={() => handleStatusToggle(product.product_id, product.is_active)}
+                                        />
+
+
+                                    </td>
+                                </tr>
+                            )
+
+                        })
+                    }
+
+
+                    </tbody>
+                </table>
+            </div>
+
+        </>
+    )
+}
+
+
+export default ProductTable;

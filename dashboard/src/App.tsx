@@ -20,8 +20,10 @@ import {ScrollToTop} from "./components/common/ScrollToTop";
 import Home from "./pages/Dashboard/Home";
 
 import ProtectedRoute from "./components/auth/ProtectedRoute.tsx";
-import Product from "./pages/Custom/Product/Product.tsx";
+import ProductTable from "./pages/Custom/Product/ProductTable.tsx";
+import CreateProduct from "./pages/Custom/Product/CreateProduct.tsx";
 import Category from "./pages/Custom/Category/Category.tsx";
+import UpdateProduct from "./pages/Custom/Product/UpdateProduct.tsx";
 
 
 export default function App() {
@@ -45,8 +47,13 @@ export default function App() {
                             {/* Forms */}
                             <Route path="/form-elements" element={<FormElements/>}/>
 
+
                             <Route path="/category" element={<Category/>}/>
-                            <Route path="/product" element={<Product/>}/>
+
+                            {/*Product*/}
+                            <Route path="/product" element={<ProductTable/>}/>
+                            <Route path="/createProduct" element={<CreateProduct/>}/>
+                            <Route path="/updateProduct/:id" element={<UpdateProduct/>}/>
 
                             {/* Tables */}
                             <Route path="/basic-tables" element={<BasicTables/>}/>

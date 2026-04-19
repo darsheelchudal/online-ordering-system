@@ -31,45 +31,64 @@ const createProduct = async (data: CreateProductDTO): Promise<Product> => {
     return result.rows[0];
 };
 
-const updateProduct = async (id: number, data: UpdateProductDTO): Promise<Product | null> => {
-    const {
-        name,
-        price,
-        stockQuantity,
-        description,
-        category_id,
-        supplier_id,
-        is_active,
-    } = data;
-    const result = await pool.query(
-        `UPDATE product
-         SET name=$1,
-             price=$2,
-             stockQuantity=$3,
-             description=$4,
-             category_id=$5,
-             supplier_id=$6,
-             is_active=$7,
-             updated_at=CURRENT_TIMESTAMP
-         WHERE product_id = $8 RETURNING *`,
-        [
-            name,
-            price,
-            stockQuantity,
-            description,
-            category_id,
-            supplier_id,
-            is_active,
-            id,
-        ],
-    );
-    return result.rows[0];
-};
+// const updateProduct = async (id: number, data: UpdateProductDTO): Promise<Product | null> => {
+//     const {
+//         name,
+//         price,
+//         stockQuantity,
+//         description,
+//         category_id,
+//         supplier_id,
+//         is_active,
+//     } = data;
+//     const result = await pool.query(
+//         `UPDATE product
+//          SET name=$1,
+//              price=$2,
+//              stockQuantity=$3,
+//              description=$4,
+//              category_id=$5,
+//              supplier_id=$6,
+//              is_active=$7,
+//              updated_at=CURRENT_TIMESTAMP
+//          WHERE product_id = $8 RETURNING *`,
+//         [
+//             name,
+//             price,
+//             stockQuantity,
+//             description,
+//             category_id,
+//             supplier_id,
+//             is_active,
+//             id,
+//         ],
+//     );
+//     return result.rows[0];
+// };
 
+
+const updateProduct = async (id: number, data: UpdateProductDTO): Promise<Product | null> => {
+    const fields = Object.keys(data);
+
+    const setClause = fields.map((field, i) => {
+        return `${field} = $${i + 1}`
+    }).join(',');
+
+    const values = Object.values(data);
+
+    const result = await pool.query(`UPDATE product
+                                     SET ${setClause},
+                                         updated_at = CURRENT_TIMESTAMP
+                                     WHERE product_id = $${fields.length + 1} RETURNING *`, [...values, id]);
+
+    return result.rows[1];
+};
 
 const deleteProduct = async (id: number): Promise<Product | null> => {
     const result = await pool.query(
-        `DELETE FROM product WHERE product_id=$1 RETURNING *`,
+        `DELETE
+         FROM product
+         WHERE product_id = $1 RETURNING *`,
         [id]
     );
     return result.rows[0];
