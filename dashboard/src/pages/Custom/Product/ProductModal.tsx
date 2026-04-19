@@ -1,16 +1,16 @@
 import Button from "../../../components/ui/button/Button.tsx";
 import {useEffect, useState} from "react";
-
+import {CategoryType} from "../../../types/category.ts";
 
 
 const ProductModal = ({onClose}: { onClose: () => void }) => {
-
-    const [category, setCategory] = useState([]);
+    const [categories, setCategories] = useState<CategoryType[]>([]);
 
     useEffect(() => {
         fetch("http://localhost:8000/api/category")
             .then((response) => response.json())
-            .then((data) => )
+            .then((data: CategoryType[]) => setCategories(data))
+            .catch((err) => console.log((err as Error).message));
 
     }, [])
 
@@ -76,9 +76,17 @@ const ProductModal = ({onClose}: { onClose: () => void }) => {
                                 className="w-full border px-3 py-2 rounded"
                             >
                                 <option value="">Select Category</option>
-                                <option value="1">Electronics</option>
-                                <option value="2">Clothing</option>
-                                <option value="3">Food</option>
+                                {
+                                    categories.map((category: CategoryType) => {
+                                        return (
+                                            <option key={category.category_id}
+                                                    value={category.category_id}>
+                                                {category.name}
+                                            </option>
+                                        )
+                                    })
+                                }
+
                             </select>
                         </div>
 
