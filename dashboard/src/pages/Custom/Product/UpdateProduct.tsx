@@ -89,7 +89,7 @@ const UpdateProduct = () => {
                     <h2 className="text-title-md2 font-semibold text-black dark:text-white">
                         Update Product
                     </h2>
-                    <button className="text-primary hover:underline">
+                    <button className="text-primary hover:underline" onClick={() => navigate(-1)}>
                         &larr; Back to List
                     </button>
                 </div>
