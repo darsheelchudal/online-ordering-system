@@ -1,8 +1,8 @@
 import Button from "../../../components/ui/button/Button.tsx";
-import { useEffect, useState } from "react";
-import { useNavigate } from "react-router";
-import { CategoryType } from "../../../types/category.ts";
-import { SupplierType } from "../../../types/supplier.ts";
+import {useEffect, useState} from "react";
+import {useNavigate} from "react-router";
+import {CategoryType} from "../../../types/category.ts";
+import {SupplierType} from "../../../types/supplier.ts";
 
 const CreateProduct = () => {
     const [categories, setCategories] = useState<CategoryType[]>([]);
@@ -37,7 +37,7 @@ const CreateProduct = () => {
         try {
             const response = await fetch("http://localhost:8000/api/product", {
                 method: "POST",
-                headers: { "Content-Type": "application/json" },
+                headers: {"Content-Type": "application/json"},
                 body: JSON.stringify(data)
             });
 
@@ -68,7 +68,8 @@ const CreateProduct = () => {
             </div>
 
             {/* Main Form Card */}
-            <div className="rounded-sm border border-stroke bg-white shadow-default dark:border-strokedark dark:bg-boxdark">
+            <div
+                className="rounded-sm border border-stroke bg-white shadow-default dark:border-strokedark dark:bg-boxdark">
                 <div className="border-b border-stroke py-4 px-6.5 dark:border-strokedark">
                     <h3 className="font-medium text-black dark:text-white">
                         Product Information

@@ -6,7 +6,7 @@ import {MdCreateNewFolder, MdDelete} from "react-icons/md";
 import Button from "../../../components/ui/button/Button.tsx";
 import {Link} from "react-router";
 
-const Product = () => {
+const ProductTable = () => {
     const [products, setProducts] = useState<ProductType[]>([]);
     const [loading, setLoading] = useState(true);
 
@@ -79,13 +79,11 @@ const Product = () => {
         <>
             <div className="p-2 flex justify-end">
                 <Link to={`/createProduct`}>
-                <Button size="sm" variant="primary">
-                    Add <MdCreateNewFolder size={20}/>
-                </Button>
+                    <Button size="sm" variant="primary">
+                        Add <MdCreateNewFolder size={20}/>
+                    </Button>
                 </Link>
             </div>
-
-
 
 
             <div
@@ -152,7 +150,9 @@ const Product = () => {
                                         {new Date(product.created_at).toLocaleDateString()}
                                     </td>
                                     <td className="px-6 py-4 flex gap-2">
-                                        <FaEdit size={20} className={`text-blue-500 cursor-pointer`}/>
+                                        <Link to={`/updateProduct`}>
+                                            <FaEdit size={20} className={`text-blue-500 cursor-pointer`}/>
+                                        </Link>
                                         <MdDelete size={20} className={`text-red-600 cursor-pointer`}
                                                   onClick={() => handleDelete(product.product_id)}/>
 
@@ -183,4 +183,4 @@ const Product = () => {
 }
 
 
-export default Product;
+export default ProductTable;
