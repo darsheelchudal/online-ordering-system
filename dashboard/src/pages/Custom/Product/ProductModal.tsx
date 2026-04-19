@@ -16,7 +16,7 @@ const ProductModal = ({onClose}: { onClose: () => void }) => {
 
         fetch("http://localhost:8000/api/supplier")
             .then((response) => response.json())
-            .then((data : SupplierType[])=> setSuppliers(data))
+            .then((data: SupplierType[]) => setSuppliers(data))
             .catch((err) => console.log((err as Error).message));
     }, [])
 
@@ -105,15 +105,14 @@ const ProductModal = ({onClose}: { onClose: () => void }) => {
                             >
                                 <option value="">Select Supplier</option>
                                 {
-                                    suppliers.map((supplier : SupplierType) => {
+                                    suppliers.map((supplier: SupplierType) => {
                                         return (
-                                            <option key={supplier.supplier_id} value={supplier.supplier_id}>{supplier.name}</option>
+                                            <option key={supplier.supplier_id}
+                                                    value={supplier.supplier_id}>{supplier.name}</option>
                                         )
                                     })
                                 }
-                                <option value="1">Supplier A</option>
-                                <option value="2">Supplier B</option>
-                                <option value="3">Supplier C</option>
+
                             </select>
                         </div>
 
