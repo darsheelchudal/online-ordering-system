@@ -3,6 +3,7 @@ import {useEffect, useState} from "react";
 import {useNavigate} from "react-router";
 import {CategoryType} from "../../../types/category.ts";
 import {SupplierType} from "../../../types/supplier.ts";
+import {toast} from "react-hot-toast"
 
 const CreateProduct = () => {
     const [categories, setCategories] = useState<CategoryType[]>([]);
@@ -42,10 +43,10 @@ const CreateProduct = () => {
             });
 
             if (response.ok) {
-                alert("Product created successfully.");
+                toast.success("Product created successfully.");
                 navigate("/product");
             } else {
-                alert("Product creation failed.");
+                toast.error("Product creation failed.");
             }
         } catch (err) {
             console.log((err as Error).message);
