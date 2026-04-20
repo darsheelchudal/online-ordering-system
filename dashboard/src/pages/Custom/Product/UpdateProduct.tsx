@@ -4,6 +4,7 @@ import {useEffect, useState} from "react";
 import {ProductType} from "../../../types/product.ts";
 import {CategoryType} from "../../../types/category.ts";
 import {SupplierType} from "../../../types/supplier.ts";
+import {toast} from "react-hot-toast";
 
 const UpdateProduct = () => {
     const params = useParams();
@@ -56,7 +57,9 @@ const UpdateProduct = () => {
             return;
         }
 
+
         const {created_at, updated_at, ...productData} = product;
+
 
 
         try {
@@ -71,9 +74,10 @@ const UpdateProduct = () => {
             })
 
             if (response.ok) {
+                toast.success("Product Updated Successfully");
                 navigate("/product");
             } else {
-                alert("Product update failed. ");
+                toast.error("Product update failed. ");
             }
         } catch (err) {
             console.log((err as Error).message);
