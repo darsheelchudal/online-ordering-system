@@ -12,7 +12,7 @@ const getAllProduct = async (): Promise<Product[]> => {
                                               LEFT JOIN category c
                                                         ON p.category_id = c.category_id
                                               LEFT JOIN supplier s
-                                                        ON p.supplier_id = s.supplier_id ORDERING BY p.product_id ASC;
+                                                        ON p.supplier_id = s.supplier_id ORDER BY p.product_id ASC;
     `);
     return result.rows;
 };
