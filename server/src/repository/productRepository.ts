@@ -5,9 +5,15 @@ import type {
 } from "../types/product.types.js";
 
 const getAllProduct = async (): Promise<Product[]> => {
-    const result = await pool.query(`SELECT *
-                                     FROM product
-                                     ORDER BY product_id`);
+    const result = await pool.query(`SELECT p.*,
+                                            c.name AS category_name,
+                                            s.name AS supplier_name
+                                     FROM product p
+                                              LEFT JOIN category c
+                                                        ON p.category_id = c.category_id
+                                              LEFT JOIN supplier s
+                                                        ON p.supplier_id = s.supplier_id ORDER BY p.product_id ASC;
+    `);
     return result.rows;
 };
 
