@@ -5,6 +5,7 @@ import {FaEdit} from "react-icons/fa";
 import {MdCreateNewFolder, MdDelete} from "react-icons/md";
 import Button from "../../../components/ui/button/Button.tsx";
 import {Link} from "react-router";
+import {toast} from "react-hot-toast";
 
 const ProductTable = () => {
     const [products, setProducts] = useState<ProductType[]>([]);
@@ -48,7 +49,7 @@ const ProductTable = () => {
                     })
                 })
             } else {
-                alert("Failed to update status on the server.");
+                toast.error("Failed to update status on the server.");
             }
         } catch (err) {
             console.log((err as Error).message);
@@ -62,9 +63,9 @@ const ProductTable = () => {
             });
 
             if (response.ok) {
-                alert("Product Deleted Successful. ");
+                toast.success("Product Deleted Successful. ");
             } else {
-                alert("Product deletion failed. ");
+                toast.error("Product deletion failed. ");
             }
         } catch (err) {
             console.log((err as Error).message);
