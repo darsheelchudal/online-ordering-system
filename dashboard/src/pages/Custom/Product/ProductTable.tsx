@@ -64,6 +64,11 @@ const ProductTable = () => {
 
             if (response.ok) {
                 toast.success("Product Deleted Successful. ");
+                setProducts((prevState: ProductType[]) => {
+                    return (
+                        prevState.filter((products => products.product_id !== product_id))
+                    );
+                })
             } else {
                 toast.error("Product deletion failed. ");
             }
