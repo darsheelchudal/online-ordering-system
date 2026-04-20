@@ -10,6 +10,7 @@ import {toast} from "react-hot-toast";
 const ProductTable = () => {
     const [products, setProducts] = useState<ProductType[]>([]);
     const [loading, setLoading] = useState(true);
+    const [actionLoading, setActionLoading] = useState<number | null>(null);
 
     useEffect(() => {
         fetch("http://localhost:8000/api/product")
@@ -27,12 +28,17 @@ const ProductTable = () => {
             .catch((err) => {
                 console.log(err);
                 setLoading(false);
-            })
+            }).finally(() => {
+            setLoading(false);
+        })
     }, []);
 
 
     const handleStatusToggle = async (product_id: number, currentStatus: boolean) => {
+        if (actionLoading) return;
+
         const newStatus = !currentStatus;
+        setActionLoading(product_id);
 
         try {
             const response = await fetch(`http://localhost:8000/api/product/${product_id}`, {
@@ -53,10 +59,13 @@ const ProductTable = () => {
             }
         } catch (err) {
             console.log((err as Error).message);
+        } finally {
+            setActionLoading(null);
         }
     }
 
     const handleDelete = async (product_id: number) => {
+        setActionLoading(product_id);
         try {
             const response = await fetch(`http://localhost:8000/api/product/${product_id}`, {
                 method: "DELETE"
@@ -74,10 +83,20 @@ const ProductTable = () => {
             }
         } catch (err) {
             console.log((err as Error).message);
+        } finally {
+            setActionLoading(null);
         }
     }
 
-    if (loading) return <div className="p-10 text-center">Loading products...</div>;
+    if (loading) {
+        return (
+            <div className="p-10 text-center">
+                <span
+                    className="animate-spin h-6 w-6 border-2 border-gray-400 border-t-transparent rounded-full inline-block"></span>
+                <p className="mt-2">Loading products...</p>
+            </div>
+        );
+    }
 
 
     return (
@@ -158,8 +177,11 @@ const ProductTable = () => {
                                         <Link to={`/updateProduct/${product.product_id}`}>
                                             <FaEdit size={20} className={`text-blue-500 cursor-pointer`}/>
                                         </Link>
-                                        <MdDelete size={20} className={`text-red-600 cursor-pointer`}
-                                                  onClick={() => handleDelete(product.product_id)}/>
+                                        <MdDelete size={20}
+                                                  className={`cursor-pointer ${actionLoading === product.product_id ? "opacity-50" : "text-red-600"}`}
+                                                  onClick={() =>
+                                                      actionLoading != product.product_id &&
+                                                      handleDelete(product.product_id)}/>
 
                                     </td>
                                     <td className="px-6 py-4">
@@ -168,6 +190,7 @@ const ProductTable = () => {
                                             label={product.is_active ? "Active" : "Inactive"}
                                             defaultChecked={product.is_active}
                                             onChange={() => handleStatusToggle(product.product_id, product.is_active)}
+                                            disabled={actionLoading === product.product_id}
                                         />
 
 
