@@ -1,4 +1,4 @@
-const Category = () => {
+const CategoryTable = () => {
     return (
         <div>
             Category
@@ -8,4 +8,4 @@ const Category = () => {
     )
 }
 
-export default Category;
+export default CategoryTable;

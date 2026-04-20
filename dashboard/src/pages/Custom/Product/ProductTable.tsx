@@ -29,7 +29,6 @@ const ProductTable = () => {
             })
     }, []);
 
-    console.log(products);
 
     const handleStatusToggle = async (product_id: number, currentStatus: boolean) => {
         const newStatus = !currentStatus;
@@ -79,7 +78,7 @@ const ProductTable = () => {
         <>
             <div className="p-2 flex justify-end">
                 <Link to={`/createProduct`}>
-                    <Button size="sm" variant="primary">
+                    <Button size="sm" variant="primary" className="rounded-3xl">
                         Add <MdCreateNewFolder size={20}/>
                     </Button>
                 </Link>
@@ -123,7 +122,7 @@ const ProductTable = () => {
                     </thead>
                     <tbody>
                     {
-                        products.map((product) => {
+                        products.map((product: ProductType) => {
                             return (
                                 <tr key={product.product_id}
                                     className="bg-neutral-primary-soft border-b border-default hover:bg-neutral-secondary-medium">
@@ -141,10 +140,10 @@ const ProductTable = () => {
                                         {product.stockquantity}
                                     </td>
                                     <td className="px-6 py-4 font-semibold">
-                                        {product.category_id}
+                                        {product.category_name}
                                     </td>
                                     <td className="px-6 py-4 font-semibold">
-                                        {product.supplier_id}
+                                        {product.supplier_name}
                                     </td>
                                     <td className="px-6 py-4 font-semibold text-heading">
                                         {new Date(product.created_at).toLocaleDateString()}
