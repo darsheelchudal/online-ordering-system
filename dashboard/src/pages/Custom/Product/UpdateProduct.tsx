@@ -15,6 +15,7 @@ const UpdateProduct = () => {
     const [product, setProduct] = useState<ProductType>();
     const [categories, setCategories] = useState<CategoryType[]>([]);
     const [suppliers, setSuppliers] = useState<SupplierType[]>([]);
+    const [submitting, setSubmitting] = useState(false);
 
 
     useEffect(() => {
@@ -52,6 +53,7 @@ const UpdateProduct = () => {
     console.log(product);
     const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
+        setSubmitting(true);
 
         if (!product) {
             return;
@@ -59,7 +61,6 @@ const UpdateProduct = () => {
 
 
         const {created_at, updated_at, ...productData} = product;
-
 
 
         try {
@@ -81,6 +82,8 @@ const UpdateProduct = () => {
             }
         } catch (err) {
             console.log((err as Error).message);
+        } finally {
+            setSubmitting(false);
         }
     }
 
@@ -227,7 +230,7 @@ const UpdateProduct = () => {
                                 variant="primary"
                                 className="flex justify-center rounded bg-primary py-2 px-6 font-medium text-gray hover:bg-opacity-90"
                             >
-                                Update Product
+                                {submitting ? "Updating..." : "Update Product"}
                             </Button>
                         </div>
 
