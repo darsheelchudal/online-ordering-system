@@ -3,10 +3,13 @@ import {useEffect, useState} from "react";
 import {useNavigate} from "react-router";
 import {CategoryType} from "../../../types/category.ts";
 import {SupplierType} from "../../../types/supplier.ts";
+import {toast} from "react-hot-toast"
 
 const CreateProduct = () => {
     const [categories, setCategories] = useState<CategoryType[]>([]);
     const [suppliers, setSuppliers] = useState<SupplierType[]>([]);
+    const [submitting, setSubmitting] = useState(false);
+
     const navigate = useNavigate();
 
     useEffect(() => {
@@ -23,6 +26,8 @@ const CreateProduct = () => {
 
     const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
+        setSubmitting(true);
+
         const formData = new FormData(e.currentTarget);
 
         const data = {
@@ -42,13 +47,15 @@ const CreateProduct = () => {
             });
 
             if (response.ok) {
-                alert("Product created successfully.");
+                toast.success("Product created successfully.");
                 navigate("/product");
             } else {
-                alert("Product creation failed.");
+                toast.error("Product creation failed.");
             }
         } catch (err) {
             console.log((err as Error).message);
+        } finally {
+            setSubmitting(false);
         }
     };
 
@@ -183,8 +190,9 @@ const CreateProduct = () => {
                         <Button
                             variant="primary"
                             className="flex justify-center rounded bg-primary py-2 px-6 font-medium text-gray hover:bg-opacity-90"
+                            disabled={submitting}
                         >
-                            Save Product
+                            {submitting ? "Submitting..." : "Save Product"}
                         </Button>
                     </div>
                 </form>

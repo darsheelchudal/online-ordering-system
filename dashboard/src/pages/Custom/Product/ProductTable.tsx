@@ -5,10 +5,15 @@ import {FaEdit} from "react-icons/fa";
 import {MdCreateNewFolder, MdDelete} from "react-icons/md";
 import Button from "../../../components/ui/button/Button.tsx";
 import {Link} from "react-router";
+import {toast} from "react-hot-toast";
+import {CiWarning} from "react-icons/ci";
 
 const ProductTable = () => {
     const [products, setProducts] = useState<ProductType[]>([]);
     const [loading, setLoading] = useState(true);
+    const [actionLoading, setActionLoading] = useState<number | null>(null);
+    const [deleteModalOpen, setDeleteModalOpen] = useState(false);
+    const [selectedProductId, setSelectedProductId] = useState<number | null>(null);
 
     useEffect(() => {
         fetch("http://localhost:8000/api/product")
@@ -26,13 +31,17 @@ const ProductTable = () => {
             .catch((err) => {
                 console.log(err);
                 setLoading(false);
-            })
+            }).finally(() => {
+            setLoading(false);
+        })
     }, []);
 
-    console.log(products);
 
     const handleStatusToggle = async (product_id: number, currentStatus: boolean) => {
+        if (actionLoading === product_id) return;
+
         const newStatus = !currentStatus;
+        setActionLoading(product_id);
 
         try {
             const response = await fetch(`http://localhost:8000/api/product/${product_id}`, {
@@ -49,37 +58,106 @@ const ProductTable = () => {
                     })
                 })
             } else {
-                alert("Failed to update status on the server.");
+                toast.error("Failed to update status on the server.");
             }
         } catch (err) {
             console.log((err as Error).message);
+        } finally {
+            setActionLoading(null);
         }
     }
 
-    const handleDelete = async (product_id: number) => {
+    const handleDelete = async () => {
+        console.log("here");
+        if (!selectedProductId) return;
         try {
-            const response = await fetch(`http://localhost:8000/api/product/${product_id}`, {
+            const response = await fetch(`http://localhost:8000/api/product/${selectedProductId}`, {
                 method: "DELETE"
             });
 
             if (response.ok) {
-                alert("Product Deleted Successful. ");
+                toast.success("Product Deleted Successful. ");
+                setProducts((prevState: ProductType[]) => {
+                    return (
+                        prevState.filter((product => product.product_id !== selectedProductId))
+                    );
+                })
             } else {
-                alert("Product deletion failed. ");
+                toast.error("Product deletion failed. ");
             }
         } catch (err) {
             console.log((err as Error).message);
+        } finally {
+            setDeleteModalOpen(false);
+            setSelectedProductId(null);
         }
     }
 
-    if (loading) return <div className="p-10 text-center">Loading products...</div>;
+    if (loading) {
+        return (
+            <div className="p-10 text-center">
+                <span
+                    className="animate-spin h-6 w-6 border-2 border-gray-400 border-t-transparent rounded-full inline-block"></span>
+                <p className="mt-2">Loading products...</p>
+            </div>
+        );
+    }
 
 
     return (
         <>
+            {deleteModalOpen && (
+                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/20">
+
+                    <div className="relative w-full max-w-md p-4">
+
+                        <div className="relative bg-white rounded-lg shadow p-6 text-center">
+
+                            {/* Close */}
+                            <button
+                                onClick={() => setDeleteModalOpen(false)}
+                                className="absolute top-3 right-3"
+                            >
+                                ✕
+                            </button>
+
+                            {/* Icon */}
+                            <div className="text-red-500 text-5xl mb-4 flex justify-center items-center">
+                                <CiWarning/>
+                            </div>
+
+                            {/* Text */}
+                            <h3 className="mb-6 text-gray-700">
+                                Are you sure you want to delete this product?
+                            </h3>
+
+                            {/* Buttons */}
+                            <div className="flex justify-center gap-4">
+
+                                <button
+                                    onClick={handleDelete}
+                                    className="bg-red-600 text-white px-4 py-2 rounded"
+                                    disabled={actionLoading != null}
+                                >
+                                    {actionLoading === selectedProductId ? "Deleting..." : "Yes, delete"}
+                                </button>
+
+                                <button
+                                    onClick={() => setDeleteModalOpen(false)}
+                                    className="bg-gray-200 px-4 py-2 rounded"
+                                >
+                                    Cancel
+                                </button>
+
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+            )}
             <div className="p-2 flex justify-end">
                 <Link to={`/createProduct`}>
-                    <Button size="sm" variant="primary">
+                    <Button size="sm" variant="primary" className="rounded-3xl">
                         Add <MdCreateNewFolder size={20}/>
                     </Button>
                 </Link>
@@ -123,7 +201,7 @@ const ProductTable = () => {
                     </thead>
                     <tbody>
                     {
-                        products.map((product) => {
+                        products.map((product: ProductType) => {
                             return (
                                 <tr key={product.product_id}
                                     className="bg-neutral-primary-soft border-b border-default hover:bg-neutral-secondary-medium">
@@ -141,10 +219,10 @@ const ProductTable = () => {
                                         {product.stockquantity}
                                     </td>
                                     <td className="px-6 py-4 font-semibold">
-                                        {product.category_id}
+                                        {product.category_name}
                                     </td>
                                     <td className="px-6 py-4 font-semibold">
-                                        {product.supplier_id}
+                                        {product.supplier_name}
                                     </td>
                                     <td className="px-6 py-4 font-semibold text-heading">
                                         {new Date(product.created_at).toLocaleDateString()}
@@ -153,8 +231,13 @@ const ProductTable = () => {
                                         <Link to={`/updateProduct/${product.product_id}`}>
                                             <FaEdit size={20} className={`text-blue-500 cursor-pointer`}/>
                                         </Link>
-                                        <MdDelete size={20} className={`text-red-600 cursor-pointer`}
-                                                  onClick={() => handleDelete(product.product_id)}/>
+                                        <MdDelete size={20}
+                                                  className={`cursor-pointer text-red-600`}
+                                                  onClick={() => {
+                                                      setSelectedProductId(product.product_id)
+                                                      setDeleteModalOpen(true);
+                                                  }}
+                                        />
 
                                     </td>
                                     <td className="px-6 py-4">
@@ -163,6 +246,7 @@ const ProductTable = () => {
                                             label={product.is_active ? "Active" : "Inactive"}
                                             defaultChecked={product.is_active}
                                             onChange={() => handleStatusToggle(product.product_id, product.is_active)}
+                                            disabled={actionLoading === product.product_id}
                                         />
 
 

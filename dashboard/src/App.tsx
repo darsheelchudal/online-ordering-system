@@ -18,17 +18,21 @@ import Blank from "./pages/Blank";
 import AppLayout from "./layout/AppLayout";
 import {ScrollToTop} from "./components/common/ScrollToTop";
 import Home from "./pages/Dashboard/Home";
+import {Toaster} from "react-hot-toast";
+
 
 import ProtectedRoute from "./components/auth/ProtectedRoute.tsx";
 import ProductTable from "./pages/Custom/Product/ProductTable.tsx";
 import CreateProduct from "./pages/Custom/Product/CreateProduct.tsx";
-import Category from "./pages/Custom/Category/Category.tsx";
+import CategoryTable from "./pages/Custom/Category/CategoryTable.tsx";
 import UpdateProduct from "./pages/Custom/Product/UpdateProduct.tsx";
 
 
 export default function App() {
     return (
         <>
+            <Toaster position="top-right" containerStyle={{ top: 80 }}/>
+
             <Router>
                 <ScrollToTop/>
                 <Routes>
@@ -48,7 +52,7 @@ export default function App() {
                             <Route path="/form-elements" element={<FormElements/>}/>
 
 
-                            <Route path="/category" element={<Category/>}/>
+                            <Route path="/category" element={<CategoryTable/>}/>
 
                             {/*Product*/}
                             <Route path="/product" element={<ProductTable/>}/>
