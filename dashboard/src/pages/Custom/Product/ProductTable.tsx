@@ -35,7 +35,7 @@ const ProductTable = () => {
 
 
     const handleStatusToggle = async (product_id: number, currentStatus: boolean) => {
-        if (actionLoading) return;
+        if (actionLoading === product_id) return;
 
         const newStatus = !currentStatus;
         setActionLoading(product_id);
@@ -180,7 +180,7 @@ const ProductTable = () => {
                                         <MdDelete size={20}
                                                   className={`cursor-pointer ${actionLoading === product.product_id ? "opacity-50" : "text-red-600"}`}
                                                   onClick={() =>
-                                                      actionLoading != product.product_id &&
+                                                      actionLoading !== product.product_id &&
                                                       handleDelete(product.product_id)}/>
 
                                     </td>
