@@ -5,6 +5,8 @@ export interface ProductType {
     stockquantity: number;
     category_id : number;
     supplier_id : number;
+    category_name: string;
+    supplier_name: string;
     description : string;
     is_active: boolean;
     created_at : Date;
