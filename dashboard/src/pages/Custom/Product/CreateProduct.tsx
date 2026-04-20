@@ -8,6 +8,8 @@ import {toast} from "react-hot-toast"
 const CreateProduct = () => {
     const [categories, setCategories] = useState<CategoryType[]>([]);
     const [suppliers, setSuppliers] = useState<SupplierType[]>([]);
+    const [submitting, setSubmitting] = useState(false);
+
     const navigate = useNavigate();
 
     useEffect(() => {
@@ -24,6 +26,8 @@ const CreateProduct = () => {
 
     const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
+        setSubmitting(true);
+
         const formData = new FormData(e.currentTarget);
 
         const data = {
@@ -50,6 +54,8 @@ const CreateProduct = () => {
             }
         } catch (err) {
             console.log((err as Error).message);
+        } finally {
+            setSubmitting(false);
         }
     };
 
@@ -184,8 +190,9 @@ const CreateProduct = () => {
                         <Button
                             variant="primary"
                             className="flex justify-center rounded bg-primary py-2 px-6 font-medium text-gray hover:bg-opacity-90"
+                            disabled={submitting}
                         >
-                            Save Product
+                            {submitting ? "Submitting..." : "Save Product"}
                         </Button>
                     </div>
                 </form>
