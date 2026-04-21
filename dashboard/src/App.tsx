@@ -30,6 +30,9 @@ import CategoryTable from "./pages/Custom/Category/CategoryTable.tsx";
 import CreateCategory from "./pages/Custom/Category/CreateCategory.tsx";
 import UpdateCategory from "./pages/Custom/Category/UpdateCategory.tsx";
 
+import SupplierTable from "./pages/Custom/Supplier/SupplierTable.tsx";
+import CreateSupplier from "./pages/Custom/Supplier/CreateSupplier.tsx";
+import UpdateSupplier from "./pages/Custom/Supplier/UpdateSupplier.tsx";
 
 export default function App() {
     return (
@@ -54,11 +57,15 @@ export default function App() {
                             {/* Forms */}
                             <Route path="/form-elements" element={<FormElements/>}/>
 
-
+                            {/*Category*/}
                             <Route path="/category" element={<CategoryTable/>}/>
                             <Route path="/createCategory" element={<CreateCategory/>}/>
                             <Route path="/updateCategory/:id" element={<UpdateCategory/>}/>
 
+                            {/*Supplier*/}
+                            <Route path="/supplier" element={<SupplierTable/>}/>
+                            <Route path="/createSupplier" element={<CreateSupplier/>}/>
+                            <Route path="/updateSupplier/:id" element={<UpdateSupplier/>}/>
 
                             {/*Product*/}
                             <Route path="/product" element={<ProductTable/>}/>
