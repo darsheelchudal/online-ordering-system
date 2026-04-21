@@ -34,7 +34,7 @@ const SupplierTable = () => {
     const handleDelete = async () => {
         if (!selectedSupplierId) return;
         try {
-            const response = await fetch(`http://localhost:8000/api/category/${selectedSupplierId}`, {
+            const response = await fetch(`http://localhost:8000/api/supplier/${selectedSupplierId}`, {
                 method: "DELETE"
             });
 
