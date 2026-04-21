@@ -6,7 +6,7 @@ import {CategoryType} from "../../../types/category.ts";
 import {SupplierType} from "../../../types/supplier.ts";
 import {toast} from "react-hot-toast";
 
-const UpdateProduct = () => {
+const UpdateCategory = () => {
     const params = useParams();
     const product_id: number = Number(params.id);
 
@@ -241,4 +241,4 @@ const UpdateProduct = () => {
         </>
     )
 }
-export default UpdateProduct
+export default UpdateCategory

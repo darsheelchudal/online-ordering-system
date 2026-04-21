@@ -1,11 +1,12 @@
 import {useEffect, useState} from "react";
 import {ProductType} from "../../../types/product.ts";
-import {MdCreateNewFolder} from "react-icons/md";
+import {MdCreateNewFolder, MdDelete} from "react-icons/md";
 import Button from "../../../components/ui/button/Button.tsx";
 import {Link} from "react-router";
 import {toast} from "react-hot-toast";
 import {CiWarning} from "react-icons/ci";
 import {CategoryType} from "../../../types/category.ts";
+import {FaEdit} from "react-icons/fa";
 
 const ProductTable = () => {
     const [categories, setCategories] = useState<CategoryType[]>([]);
@@ -32,7 +33,7 @@ const ProductTable = () => {
 
 
     const handleDelete = async () => {
-        console.log("here");
+        console.log("hereeeee", selectedCategoryId);
         if (!selectedCategoryId) return;
         try {
             const response = await fetch(`http://localhost:8000/api/product/${selectedCategoryId}`, {
@@ -47,7 +48,7 @@ const ProductTable = () => {
                     );
                 })
             } else {
-                toast.error("Product deletion failed. ");
+                toast.error("Category deletion failed. ");
             }
         } catch (err) {
             console.log((err as Error).message);
@@ -93,7 +94,7 @@ const ProductTable = () => {
 
                             {/* Text */}
                             <h3 className="mb-6 text-gray-700">
-                                Are you sure you want to delete this product?
+                                Are you sure you want to delete this category?
                             </h3>
 
                             {/* Buttons */}
@@ -121,7 +122,7 @@ const ProductTable = () => {
                 </div>
             )}
             <div className="p-2 flex justify-end">
-                <Link to={`/createProduct`}>
+                <Link to={`/createCategory`}>
                     <Button size="sm" variant="primary" className="rounded-3xl">
                         Add <MdCreateNewFolder size={20}/>
                     </Button>
@@ -147,6 +148,9 @@ const ProductTable = () => {
                         <th scope="col" className="px-6 py-3 font-medium">
                             Created At
                         </th>
+                        <th scope="col" className="px-6 py-3 font-medium">
+                            Status
+                        </th>
 
                     </tr>
                     </thead>
@@ -168,6 +172,19 @@ const ProductTable = () => {
                                     </td>
                                     <td className="px-6 py-4 font-semibold">
                                         {new Date(category.created_at).toLocaleDateString()}
+                                    </td>
+                                    <td className="px-6 py-4 flex gap-2">
+                                        <Link to={`/updateProduct/${category.category_id}`}>
+                                            <FaEdit size={20} className={`text-blue-500 cursor-pointer`}/>
+                                        </Link>
+                                        <MdDelete size={20}
+                                                  className={`cursor-pointer text-red-600`}
+                                                  onClick={() => {
+                                                      setSelectedCategoryId(category.category_id)
+                                                      setDeleteModalOpen(true);
+                                                  }}
+                                        />
+
                                     </td>
 
                                 </tr>
