@@ -18,10 +18,6 @@ const CreateCategory = () => {
 
         const data = {
             name: formData.get("name"),
-            price: formData.get("price"),
-            stockQuantity: Number(formData.get("stockQuantity")),
-            category_id: formData.get("category_id"),
-            supplier_id: formData.get("supplier_id"),
             description: formData.get("description")
         };
 

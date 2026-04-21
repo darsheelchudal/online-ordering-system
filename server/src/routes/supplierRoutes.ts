@@ -12,7 +12,7 @@ const router: Router = express.Router();
 router.get("/", getAllSupplierController);
 router.get("/:id", getSupplierByIdController);
 router.post("/", createSupplierController);
-router.put("/:id", updateSupplierController);
+router.patch("/:id", updateSupplierController);
 router.delete("/:id", deleteSupplierController);
 
 export default router;

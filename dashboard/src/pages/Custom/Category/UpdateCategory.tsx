@@ -133,6 +133,7 @@ const UpdateCategory = () => {
                         <div className="flex justify-end gap-4.5">
                             <button
                                 type="button"
+                                onClick={() => navigate(-1)}
                                 className="flex justify-center rounded border border-stroke py-2 px-6 font-medium text-black hover:shadow-1"
                             >
                                 Cancel
