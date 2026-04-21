@@ -58,10 +58,10 @@ const UpdateSupplier = () => {
             })
 
             if (response.ok) {
-                toast.success("Category Updated Successfully");
-                navigate("/category");
+                toast.success("Supplier Updated Successfully");
+                navigate("/supplier");
             } else {
-                toast.error("Category update failed. ");
+                toast.error("Supplier update failed. ");
             }
         } catch (err) {
             console.log((err as Error).message);
@@ -78,7 +78,7 @@ const UpdateSupplier = () => {
                 {/* Header */}
                 <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                     <h2 className="text-title-md2 font-semibold text-black dark:text-white">
-                        Update Category
+                        Update Supplier
                     </h2>
                     <button className="text-primary hover:underline" onClick={() => navigate(-1)}>
                         &larr; Back to List
@@ -91,7 +91,7 @@ const UpdateSupplier = () => {
 
                     <div className="border-b border-stroke py-4 px-6.5 dark:border-strokedark">
                         <h3 className="font-medium text-black dark:text-white">
-                            Category Information
+                            Supplier Information
                         </h3>
                     </div>
 
