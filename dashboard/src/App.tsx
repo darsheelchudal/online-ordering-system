@@ -24,14 +24,17 @@ import {Toaster} from "react-hot-toast";
 import ProtectedRoute from "./components/auth/ProtectedRoute.tsx";
 import ProductTable from "./pages/Custom/Product/ProductTable.tsx";
 import CreateProduct from "./pages/Custom/Product/CreateProduct.tsx";
-import CategoryTable from "./pages/Custom/Category/CategoryTable.tsx";
 import UpdateProduct from "./pages/Custom/Product/UpdateProduct.tsx";
+
+import CategoryTable from "./pages/Custom/Category/CategoryTable.tsx";
+import CreateCategory from "./pages/Custom/Category/CreateCategory.tsx";
+import UpdateCategory from "./pages/Custom/Category/UpdateCategory.tsx";
 
 
 export default function App() {
     return (
         <>
-            <Toaster position="top-right" containerStyle={{ top: 80 }}/>
+            <Toaster position="top-right" containerStyle={{top: 80}}/>
 
             <Router>
                 <ScrollToTop/>
@@ -53,6 +56,9 @@ export default function App() {
 
 
                             <Route path="/category" element={<CategoryTable/>}/>
+                            <Route path="/createCategory" element={<CreateCategory/>}/>
+                            <Route path="/updateCategory/:id" element={<UpdateCategory/>}/>
+
 
                             {/*Product*/}
                             <Route path="/product" element={<ProductTable/>}/>
