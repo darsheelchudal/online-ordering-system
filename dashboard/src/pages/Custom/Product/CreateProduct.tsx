@@ -136,7 +136,7 @@ const CreateProduct = () => {
                                     className="relative z-20 w-full appearance-none rounded border border-stroke bg-transparent py-3 px-5 outline-none transition focus:border-primary active:border-primary dark:border-form-strokedark dark:bg-form-input"
                                     required
                                 >
-                                    <option value="" disabled>Select Category</option>
+                                    <option value="" hidden>Select Category</option>
                                     {categories.map((cat) => (
                                         <option key={cat.category_id} value={cat.category_id}>
                                             {cat.name}
@@ -156,7 +156,7 @@ const CreateProduct = () => {
                                     className="relative z-20 w-full appearance-none rounded border border-stroke bg-transparent py-3 px-5 outline-none transition focus:border-primary active:border-primary dark:border-form-strokedark dark:bg-form-input"
                                     required
                                 >
-                                    <option value="" disabled>Select Supplier</option>
+                                    <option value="" hidden>Select Supplier</option>
                                     {suppliers.map((sup) => (
                                         <option key={sup.supplier_id} value={sup.supplier_id}>
                                             {sup.name}

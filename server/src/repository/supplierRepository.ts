@@ -29,23 +29,38 @@ const createSupplier = async (data: CreateSupplierDTO): Promise<Supplier> => {
     return result.rows[0];
 };
 
-const updateSupplier = async (
-    id: number,
-    data: UpdateSupplierDTO,
-): Promise<Supplier | null> => {
-    const {name, email, phone, address} = data;
-    const result = await pool.query(
-        `UPDATE supplier
-         SET name=$1,
-             email=$2,
-             phone=$3,
-             address=$4,
-             updated_at = NOW()
-         WHERE supplier_id = $5 RETURNING *`,
-        [name, email, phone, address, id],
-    );
+// const updateSupplier = async (
+//     id: number,
+//     data: UpdateSupplierDTO,
+// ): Promise<Supplier | null> => {
+//     const {name, email, phone, address} = data;
+//     const result = await pool.query(
+//         `UPDATE supplier
+//          SET name=$1,
+//              email=$2,
+//              phone=$3,
+//              address=$4,
+//              updated_at = NOW()
+//          WHERE supplier_id = $5 RETURNING *`,
+//         [name, email, phone, address, id],
+//     );
+//     return result.rows[0];
+// };
+
+const updateSupplier = async (id: number, data: UpdateSupplierDTO): Promise<Supplier | null> => {
+    const fields = Object.keys(data);
+
+    const setClause = fields.map((field, i) => {
+        return `${field} = $${i + 1}`;
+    })
+
+    const values = Object.values(data);
+
+    const result = await pool.query(`UPDATE supplier SET ${setClause},
+     updated_at = CURRENT_TIMESTAMP WHERE supplier_id=$${fields.length + 1} RETURNING *`, [...values, id]);
+
     return result.rows[0];
-};
+}
 
 const deleteSupplier = async (id: number): Promise<Supplier> => {
     const result = await pool.query(

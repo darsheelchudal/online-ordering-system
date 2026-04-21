@@ -24,14 +24,20 @@ import {Toaster} from "react-hot-toast";
 import ProtectedRoute from "./components/auth/ProtectedRoute.tsx";
 import ProductTable from "./pages/Custom/Product/ProductTable.tsx";
 import CreateProduct from "./pages/Custom/Product/CreateProduct.tsx";
-import CategoryTable from "./pages/Custom/Category/CategoryTable.tsx";
 import UpdateProduct from "./pages/Custom/Product/UpdateProduct.tsx";
 
+import CategoryTable from "./pages/Custom/Category/CategoryTable.tsx";
+import CreateCategory from "./pages/Custom/Category/CreateCategory.tsx";
+import UpdateCategory from "./pages/Custom/Category/UpdateCategory.tsx";
+
+import SupplierTable from "./pages/Custom/Supplier/SupplierTable.tsx";
+import CreateSupplier from "./pages/Custom/Supplier/CreateSupplier.tsx";
+import UpdateSupplier from "./pages/Custom/Supplier/UpdateSupplier.tsx";
 
 export default function App() {
     return (
         <>
-            <Toaster position="top-right" containerStyle={{ top: 80 }}/>
+            <Toaster position="top-right" containerStyle={{top: 80}}/>
 
             <Router>
                 <ScrollToTop/>
@@ -51,8 +57,15 @@ export default function App() {
                             {/* Forms */}
                             <Route path="/form-elements" element={<FormElements/>}/>
 
-
+                            {/*Category*/}
                             <Route path="/category" element={<CategoryTable/>}/>
+                            <Route path="/createCategory" element={<CreateCategory/>}/>
+                            <Route path="/updateCategory/:id" element={<UpdateCategory/>}/>
+
+                            {/*Supplier*/}
+                            <Route path="/supplier" element={<SupplierTable/>}/>
+                            <Route path="/createSupplier" element={<CreateSupplier/>}/>
+                            <Route path="/updateSupplier/:id" element={<UpdateSupplier/>}/>
 
                             {/*Product*/}
                             <Route path="/product" element={<ProductTable/>}/>

@@ -18,7 +18,6 @@ const ProductTable = () => {
     useEffect(() => {
         fetch("http://localhost:8000/api/product")
             .then((response) => {
-
                     return (
                         response.json()
                     )

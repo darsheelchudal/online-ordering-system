@@ -48,6 +48,10 @@ const updateProductService = async (id: number, data: UpdateProductDTO): Promise
 }
 
 const deleteProductService = async (id: number): Promise<Product | null> => {
+    const validProduct = await getProductById(id);
+    if (!validProduct) {
+        throw new Error("The product with this ID is not valid. ");
+    }
     const result = await deleteProduct(id);
     return result;
 }

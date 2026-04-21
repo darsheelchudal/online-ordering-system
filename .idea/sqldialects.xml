@@ -3,5 +3,6 @@
   <component name="SqlDialectMappings">
     <file url="file://$PROJECT_DIR$/server/src/repository/deliveryPersonRepository.ts" dialect="GenericSQL" />
     <file url="file://$PROJECT_DIR$/server/src/repository/productRepository.ts" dialect="GenericSQL" />
+    <file url="file://$PROJECT_DIR$/server/src/repository/supplierRepository.ts" dialect="GenericSQL" />
   </component>
 </project>
