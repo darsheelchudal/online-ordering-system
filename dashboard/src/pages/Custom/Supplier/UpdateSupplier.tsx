@@ -1,24 +1,24 @@
 import {useNavigate, useParams} from "react-router";
 import Button from "../../../components/ui/button/Button.tsx";
 import {useEffect, useState} from "react";
-import {CategoryType} from "../../../types/category.ts";
 import {toast} from "react-hot-toast";
+import {SupplierType} from "../../../types/supplier.ts";
 
 const UpdateSupplier = () => {
     const params = useParams();
-    const category_id: number = Number(params.id);
+    const supplier_id: number = Number(params.id);
 
     const navigate = useNavigate();
 
-    const [category, setCategory] = useState<CategoryType>();
+    const [supplier, setSupplier] = useState<SupplierType>();
 
     const [submitting, setSubmitting] = useState(false);
 
 
     useEffect(() => {
-        fetch(`http://localhost:8000/api/category/${category_id}`)
+        fetch(`http://localhost:8000/api/supplier/${supplier_id}`)
             .then((response) => response.json())
-            .then((data) => setCategory(data))
+            .then((data) => setSupplier(data))
             .catch((err) => console.log((err as Error).message));
 
     }, []);
@@ -28,7 +28,7 @@ const UpdateSupplier = () => {
         const {name, value} = e.target;
 
 
-        setCategory((prevState) => {
+        setSupplier((prevState) => {
             if (!prevState) {
                 return prevState;
             }
@@ -42,19 +42,19 @@ const UpdateSupplier = () => {
         e.preventDefault();
         setSubmitting(true);
 
-        if (!category) {
+        if (!supplier) {
             return;
         }
 
 
-        const {created_at, updated_at, ...categoryData} = category;
+        const {created_at, updated_at, ...supplierData} = supplier;
 
 
         try {
-            const response = await fetch(`http://localhost:8000/api/category/${category_id}`, {
+            const response = await fetch(`http://localhost:8000/api/supplier/${supplier_id}`, {
                 method: "PATCH",
                 headers: {"Content-Type": "application/json"},
-                body: JSON.stringify(categoryData)
+                body: JSON.stringify(supplierData)
             })
 
             if (response.ok) {
@@ -97,36 +97,66 @@ const UpdateSupplier = () => {
 
                     <form className="p-6.5" onSubmit={handleSubmit}>
 
-                        {/* Name + Price + Stock */}
                         <div className="mb-4.5 flex flex-col gap-6 xl:flex-row">
-
                             <div className="w-full xl:w-1/2">
                                 <label className="mb-2.5 block text-black dark:text-white">
-                                    Category Name
+                                    Supplier Name
                                 </label>
                                 <input
                                     type="text"
                                     name="name"
-                                    className="w-full rounded border-[1.5px] border-stroke bg-transparent py-3 px-5 font-medium outline-none focus:border-primary"
-                                    value={category?.name}
+                                    placeholder="Enter supplier name"
+                                    value={supplier?.name}
                                     onChange={handleChange}
+                                    className="w-full rounded border-[1.5px] border-stroke bg-transparent py-3 px-5 font-medium outline-none transition focus:border-primary active:border-primary disabled:cursor-default disabled:bg-whiter dark:border-form-strokedark dark:bg-form-input dark:focus:border-primary"
+                                    required
                                 />
                             </div>
-
-                            <div className="w-full xl:w-1/4">
+                            <div className="w-full xl:w-1/2">
                                 <label className="mb-2.5 block text-black dark:text-white">
-                                    Description
+                                    Email
+                                </label>
+                                <input
+                                    type="email"
+                                    name="email"
+                                    placeholder="Enter email"
+                                    value={supplier?.email}
+                                    onChange={handleChange}
+                                    className="w-full rounded border-[1.5px] border-stroke bg-transparent py-3 px-5 font-medium outline-none transition focus:border-primary active:border-primary disabled:cursor-default disabled:bg-whiter dark:border-form-strokedark dark:bg-form-input dark:focus:border-primary"
+                                    required
+                                />
+                            </div>
+                        </div>
+
+                        <div className="mb-4.5 flex flex-col gap-6 xl:flex-row">
+                            <div className="w-full xl:w-1/2">
+                                <label className="mb-2.5 block text-black dark:text-white">
+                                    Phone Number
+                                </label>
+                                <input
+                                    type="tel"
+                                    name="phone"
+                                    placeholder="Enter phone number"
+                                    value={supplier?.phone}
+                                    onChange={handleChange}
+                                    className="w-full rounded border-[1.5px] border-stroke bg-transparent py-3 px-5 font-medium outline-none transition focus:border-primary active:border-primary disabled:cursor-default disabled:bg-whiter dark:border-form-strokedark dark:bg-form-input dark:focus:border-primary"
+                                    required
+                                />
+                            </div>
+                            <div className="w-full xl:w-1/2">
+                                <label className="mb-2.5 block text-black dark:text-white">
+                                    Address
                                 </label>
                                 <input
                                     type="text"
-                                    name="description"
-                                    className="w-full rounded border-[1.5px] border-stroke bg-transparent py-3 px-5 font-medium outline-none focus:border-primary"
-                                    value={category?.description}
+                                    name="address"
+                                    placeholder="Type supplier address"
+                                    value={supplier?.address}
                                     onChange={handleChange}
+                                    className="w-full rounded border-[1.5px] border-stroke bg-transparent py-3 px-5 font-medium outline-none transition focus:border-primary active:border-primary dark:border-form-strokedark dark:bg-form-input dark:focus:border-primary"
+                                    required
                                 />
                             </div>
-
-
                         </div>
 
                         {/* Footer */}
@@ -142,7 +172,7 @@ const UpdateSupplier = () => {
                                 variant="primary"
                                 className="flex justify-center rounded bg-primary py-2 px-6 font-medium text-gray hover:bg-opacity-90"
                             >
-                                {submitting ? "Updating..." : "Update Category"}
+                                {submitting ? "Updating..." : "Update Supplier"}
                             </Button>
                         </div>
 
