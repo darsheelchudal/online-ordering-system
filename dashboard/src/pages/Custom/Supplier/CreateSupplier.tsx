@@ -9,7 +9,6 @@ const CreateSupplier = () => {
     const navigate = useNavigate();
 
 
-
     const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
         setSubmitting(true);
@@ -18,25 +17,23 @@ const CreateSupplier = () => {
 
         const data = {
             name: formData.get("name"),
-            price: formData.get("price"),
-            stockQuantity: Number(formData.get("stockQuantity")),
-            category_id: formData.get("category_id"),
-            supplier_id: formData.get("supplier_id"),
-            description: formData.get("description")
+            email: formData.get("email"),
+            phone: formData.get("phone"),
+            address: formData.get("address"),
         };
 
         try {
-            const response = await fetch("http://localhost:8000/api/category", {
+            const response = await fetch("http://localhost:8000/api/supplier", {
                 method: "POST",
                 headers: {"Content-Type": "application/json"},
                 body: JSON.stringify(data)
             });
 
             if (response.ok) {
-                toast.success("Category created successfully.");
-                navigate("/category");
+                toast.success("Supplier created successfully.");
+                navigate("/supplier");
             } else {
-                toast.error("Category creation failed.");
+                toast.error("Supplier creation failed.");
             }
         } catch (err) {
             console.log((err as Error).message);
@@ -50,7 +47,7 @@ const CreateSupplier = () => {
             {/* Breadcrumb/Header area */}
             <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <h2 className="text-title-md2 font-semibold text-black dark:text-white">
-                    Add New Category
+                    Add New Supplier
                 </h2>
                 <button
                     onClick={() => navigate(-1)}
@@ -65,7 +62,7 @@ const CreateSupplier = () => {
                 className="rounded-sm border border-stroke bg-white shadow-default dark:border-strokedark dark:bg-boxdark">
                 <div className="border-b border-stroke py-4 px-6.5 dark:border-strokedark">
                     <h3 className="font-medium text-black dark:text-white">
-                        Category Information
+                        Supplier Information
                     </h3>
                 </div>
 
@@ -73,32 +70,56 @@ const CreateSupplier = () => {
                     <div className="mb-4.5 flex flex-col gap-6 xl:flex-row">
                         <div className="w-full xl:w-1/2">
                             <label className="mb-2.5 block text-black dark:text-white">
-                                Category Name
+                                Supplier Name
                             </label>
                             <input
                                 type="text"
                                 name="name"
-                                placeholder="Enter category name"
+                                placeholder="Enter supplier name"
                                 className="w-full rounded border-[1.5px] border-stroke bg-transparent py-3 px-5 font-medium outline-none transition focus:border-primary active:border-primary disabled:cursor-default disabled:bg-whiter dark:border-form-strokedark dark:bg-form-input dark:focus:border-primary"
                                 required
                             />
                         </div>
-
-                        <div className="w-full xl:w-1/4">
+                        <div className="w-full xl:w-1/2">
                             <label className="mb-2.5 block text-black dark:text-white">
-                                Description
+                                Email
                             </label>
                             <input
-                                type="text"
-                                name="description"
-                                placeholder="Type Category Description"
-                                className="w-full rounded border-[1.5px] border-stroke bg-transparent py-3 px-5 font-medium outline-none transition focus:border-primary active:border-primary dark:border-form-strokedark dark:bg-form-input dark:focus:border-primary"
+                                type="email"
+                                name="email"
+                                placeholder="Enter email"
+                                className="w-full rounded border-[1.5px] border-stroke bg-transparent py-3 px-5 font-medium outline-none transition focus:border-primary active:border-primary disabled:cursor-default disabled:bg-whiter dark:border-form-strokedark dark:bg-form-input dark:focus:border-primary"
                                 required
                             />
                         </div>
-
                     </div>
 
+                    <div className="mb-4.5 flex flex-col gap-6 xl:flex-row">
+                    <div className="w-full xl:w-1/2">
+                        <label className="mb-2.5 block text-black dark:text-white">
+                            Phone Number
+                        </label>
+                        <input
+                            type="tel"
+                            name="phone"
+                            placeholder="Enter phone number"
+                            className="w-full rounded border-[1.5px] border-stroke bg-transparent py-3 px-5 font-medium outline-none transition focus:border-primary active:border-primary disabled:cursor-default disabled:bg-whiter dark:border-form-strokedark dark:bg-form-input dark:focus:border-primary"
+                            required
+                        />
+                    </div>
+                    <div className="w-full xl:w-1/2">
+                        <label className="mb-2.5 block text-black dark:text-white">
+                            Address
+                        </label>
+                        <input
+                            type="text"
+                            name="address"
+                            placeholder="Type supplier address"
+                            className="w-full rounded border-[1.5px] border-stroke bg-transparent py-3 px-5 font-medium outline-none transition focus:border-primary active:border-primary dark:border-form-strokedark dark:bg-form-input dark:focus:border-primary"
+                            required
+                        />
+                    </div>
+                    </div>
 
                     <div className="flex justify-end gap-4.5">
                         <button
@@ -113,7 +134,7 @@ const CreateSupplier = () => {
                             className="flex justify-center rounded bg-primary py-2 px-6 font-medium text-gray hover:bg-opacity-90"
                             disabled={submitting}
                         >
-                            {submitting ? "Submitting..." : "Save Category"}
+                            {submitting ? "Submitting..." : "Save Supplier"}
                         </Button>
                     </div>
                 </form>

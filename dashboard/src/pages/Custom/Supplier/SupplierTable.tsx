@@ -120,7 +120,7 @@ const SupplierTable = () => {
                 </div>
             )}
             <div className="p-2 flex justify-end">
-                <Link to={`/createCategory`}>
+                <Link to={`/createSupplier`}>
                     <Button size="sm" variant="primary" className="rounded-3xl">
                         Add <MdCreateNewFolder size={20}/>
                     </Button>
