@@ -47,14 +47,14 @@ const UpdateCategory = () => {
         }
 
 
-        // const {created_at, updated_at, ...categoryData} = category;
+        const {created_at, updated_at, ...categoryData} = category;
 
 
         try {
             const response = await fetch(`http://localhost:8000/api/category/${category_id}`, {
                 method: "PATCH",
                 headers: {"Content-Type": "application/json"},
-                body: JSON.stringify(category)
+                body: JSON.stringify(categoryData)
             })
 
             if (response.ok) {

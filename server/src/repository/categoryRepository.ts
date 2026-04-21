@@ -31,18 +31,36 @@ const createCategory = async (data: CreateCategoryDTO): Promise<Category> => {
     return result.rows[0];
 };
 
-// Update the Category
-const updateCategory = async (
-    id: number,
-    data: UpdateCategoryDTO,
-): Promise<Category | null> => {
-    const {name, description} = data;
-    const result = await pool.query(
-        "UPDATE category SET name=$1, description=$2, updated_at = NOW() WHERE category_id=$3 RETURNING *",
-        [name, description, id],
-    );
+// // Update the Category
+// const updateCategory = async (
+//     id: number,
+//     data: UpdateCategoryDTO,
+// ): Promise<Category | null> => {
+//     const {name, description} = data;
+//     const result = await pool.query(
+//         "UPDATE category SET name=$1, description=$2, updated_at = NOW() WHERE category_id=$3 RETURNING *",
+//         [name, description, id],
+//     );
+//     return result.rows[0];
+// };
+
+const updateCategory = async (id: number, data: UpdateCategoryDTO): Promise<Category | null> => {
+    const fields = Object.keys(data);
+
+    const setClause = fields.map((field, i) => {
+        return `${field}=$${i + 1}`;
+    }).join(', ');
+
+
+    const values = Object.values(data);
+
+    const result = await pool.query(`UPDATE category
+                                     SET ${setClause},
+                                         updated_at = CURRENT_TIMESTAMP
+                                     WHERE category_id = $${fields.length + 1} RETURNING *`,
+        [...values, id]);
     return result.rows[0];
-};
+}
 
 // Delete the Category
 const deleteCategory = async (id: number): Promise<Category | null> => {

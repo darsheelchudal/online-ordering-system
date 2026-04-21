@@ -13,7 +13,7 @@ import {
 router.get("/", getAllCategoriesController);
 router.get("/:id", getCategoryByIdController);
 router.post("/", createCategoryController);
-router.put("/:id", updateCategoryController);
+router.patch("/:id", updateCategoryController);
 router.delete("/:id", deleteCategoryController);
 
 export default router;
