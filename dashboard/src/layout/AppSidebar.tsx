@@ -48,6 +48,11 @@ const navItems: NavItem[] = [
     },
     {
         icon: <ListIcon/>,
+        name: "Supplier",
+        path: "/supplier"
+    },
+    {
+        icon: <ListIcon/>,
         name: "Category",
         path: "/category"
     },

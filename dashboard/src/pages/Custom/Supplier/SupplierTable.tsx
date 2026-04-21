@@ -1,26 +1,25 @@
 import {useEffect, useState} from "react";
-import {ProductType} from "../../../types/product.ts";
 import {MdCreateNewFolder, MdDelete} from "react-icons/md";
 import Button from "../../../components/ui/button/Button.tsx";
 import {Link} from "react-router";
 import {toast} from "react-hot-toast";
 import {CiWarning} from "react-icons/ci";
-import {CategoryType} from "../../../types/category.ts";
 import {FaEdit} from "react-icons/fa";
+import {SupplierType} from "../../../types/supplier.ts";
 
 const SupplierTable = () => {
-    const [categories, setCategories] = useState<CategoryType[]>([]);
+    const [suppliers, setSuppliers] = useState<SupplierType[]>([]);
     const [loading, setLoading] = useState(true);
     const [actionLoading, setActionLoading] = useState<number | null>(null);
     const [deleteModalOpen, setDeleteModalOpen] = useState(false);
-    const [selectedCategoryId, setSelectedCategoryId] = useState<number | null>(null);
+    const [selectedSupplierId, setSelectedSupplierId] = useState<number | null>(null);
 
     useEffect(() => {
-        fetch("http://localhost:8000/api/category")
+        fetch("http://localhost:8000/api/supplier")
             .then((response) => response.json()
             )
-            .then((data: ProductType[]) => {
-                setCategories(data);
+            .then((data: SupplierType[]) => {
+                setSuppliers(data);
                 setLoading(false);
             })
             .catch((err) => {
@@ -33,29 +32,28 @@ const SupplierTable = () => {
 
 
     const handleDelete = async () => {
-        console.log("hereeeee", selectedCategoryId);
-        if (!selectedCategoryId) return;
+        if (!selectedSupplierId) return;
         try {
-            const response = await fetch(`http://localhost:8000/api/category/${selectedCategoryId}`, {
+            const response = await fetch(`http://localhost:8000/api/category/${selectedSupplierId}`, {
                 method: "DELETE"
             });
 
             if (response.ok) {
-                toast.success("Category Deleted Successful. ");
-                setCategories((prevState: CategoryType[]) => {
+                toast.success("Supplier Deleted Successful. ");
+                setSuppliers((prevState: SupplierType[]) => {
                     return (
-                        prevState.filter((category => category.category_id !== selectedCategoryId))
+                        prevState.filter((supplier => supplier.supplier_id !== selectedSupplierId))
                     );
                 })
             } else {
-                toast.error("Category deletion failed. ");
+                toast.error("Supplier deletion failed. ");
             }
         } catch (err) {
             console.log((err as Error).message);
         } finally {
             setActionLoading(null);
             setDeleteModalOpen(false);
-            setSelectedCategoryId(null);
+            setSelectedSupplierId(null);
         }
     }
 
@@ -64,7 +62,7 @@ const SupplierTable = () => {
             <div className="p-10 text-center">
                 <span
                     className="animate-spin h-6 w-6 border-2 border-gray-400 border-t-transparent rounded-full inline-block"></span>
-                <p className="mt-2">Loading categories...</p>
+                <p className="mt-2">Loading suppliers...</p>
             </div>
         );
     }
@@ -94,7 +92,7 @@ const SupplierTable = () => {
 
                             {/* Text */}
                             <h3 className="mb-6 text-gray-700">
-                                Are you sure you want to delete this category?
+                                Are you sure you want to delete this supplier?
                             </h3>
 
                             {/* Buttons */}
@@ -105,7 +103,7 @@ const SupplierTable = () => {
                                     className="bg-red-600 text-white px-4 py-2 rounded"
                                     disabled={actionLoading != null}
                                 >
-                                    {actionLoading === selectedCategoryId ? "Deleting..." : "Yes, delete"}
+                                    {actionLoading === selectedSupplierId ? "Deleting..." : "Yes, delete"}
                                 </button>
 
                                 <button
@@ -137,50 +135,67 @@ const SupplierTable = () => {
                     <thead className="text-sm text-body bg-neutral-secondary-medium border-b border-default-medium">
                     <tr>
                         <th scope="col" className="px-6 py-3 font-medium">
-                            Category ID
+                            Supplier ID
                         </th>
                         <th scope="col" className="px-6 py-3 font-medium">
                             Name
                         </th>
                         <th scope="col" className="px-6 py-3 font-medium">
-                            Description
+                            Email
+                        </th>
+                        <th scope="col" className="px-6 py-3 font-medium">
+                            Phone
+                        </th>
+                        <th scope="col" className="px-6 py-3 font-medium">
+                            Address
+                        </th>
+                        <th scope="col" className="px-6 py-3 font-medium">
+                            Status
                         </th>
                         <th scope="col" className="px-6 py-3 font-medium">
                             Created At
                         </th>
                         <th scope="col" className="px-6 py-3 font-medium">
-                            Status
+                            Action
                         </th>
-
                     </tr>
                     </thead>
                     <tbody>
                     {
-                        categories.map((category: CategoryType) => {
+                        suppliers.map((supplier: SupplierType) => {
                             return (
-                                <tr key={category.category_id}
+                                <tr key={supplier.supplier_id}
                                     className="bg-neutral-primary-soft border-b border-default hover:bg-neutral-secondary-medium">
 
                                     <td className="p-4">
-                                        {category.category_id}
+                                        {supplier.supplier_id}
                                     </td>
                                     <td className="px-6 py-4 font-semibold text-heading">
-                                        {category.name}
+                                        {supplier.name}
                                     </td>
                                     <td className="px-6 py-4 font-semibold text-heading">
-                                        {category.description}
+                                        {supplier.email}
+                                    </td>
+                                    <td className="px-6 py-4 font-semibold text-heading">
+                                        {supplier.phone}
+                                    </td>
+                                    <td className="px-6 py-4 font-semibold text-heading">
+                                        {supplier.address}
+                                    </td>
+                                    <td className="px-6 py-4 font-semibold text-heading">
+                                        {supplier.status}
                                     </td>
                                     <td className="px-6 py-4 font-semibold">
-                                        {new Date(category.created_at).toLocaleDateString()}
+                                        {new Date(supplier.created_at).toLocaleDateString()}
                                     </td>
                                     <td className="px-6 py-4 flex gap-2">
-                                        <Link to={`/updateCategory/${category.category_id}`}>
+                                        <Link to={`/updateSupplier/${supplier.supplier_id}`}>
                                             <FaEdit size={20} className={`text-blue-500 cursor-pointer`}/>
                                         </Link>
                                         <MdDelete size={20}
                                                   className={`cursor-pointer text-red-600`}
                                                   onClick={() => {
-                                                      setSelectedCategoryId(category.category_id)
+                                                      setSelectedSupplierId(supplier.supplier_id)
                                                       setDeleteModalOpen(true);
                                                   }}
                                         />
