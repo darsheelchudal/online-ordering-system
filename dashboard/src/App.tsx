@@ -57,7 +57,7 @@ export default function App() {
 
                             <Route path="/category" element={<CategoryTable/>}/>
                             <Route path="/createCategory" element={<CreateCategory/>}/>
-                            <Route path="/updateCategory" element={<UpdateCategory/>}/>
+                            <Route path="/updateCategory/:id" element={<UpdateCategory/>}/>
 
 
                             {/*Product*/}

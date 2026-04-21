@@ -36,7 +36,7 @@ const ProductTable = () => {
         console.log("hereeeee", selectedCategoryId);
         if (!selectedCategoryId) return;
         try {
-            const response = await fetch(`http://localhost:8000/api/product/${selectedCategoryId}`, {
+            const response = await fetch(`http://localhost:8000/api/category/${selectedCategoryId}`, {
                 method: "DELETE"
             });
 
@@ -174,7 +174,7 @@ const ProductTable = () => {
                                         {new Date(category.created_at).toLocaleDateString()}
                                     </td>
                                     <td className="px-6 py-4 flex gap-2">
-                                        <Link to={`/updateProduct/${category.category_id}`}>
+                                        <Link to={`/updateCategory/${category.category_id}`}>
                                             <FaEdit size={20} className={`text-blue-500 cursor-pointer`}/>
                                         </Link>
                                         <MdDelete size={20}
