@@ -26,7 +26,8 @@ const getProductByIdController = async (req: Request, res: Response): Promise<vo
 
 const createProductController = async (req: Request, res: Response): Promise<void> => {
     try {
-        const product = await createProductService(req.body);
+        const image_url: Express.Multer.File | undefined = req.file;
+        const product = await createProductService({...req.body, image_url});
         res.status(200).json({message: "Product created successfully. ", data: product});
     } catch (err) {
         res.status(500).json({message: (err as Error).message});
@@ -35,7 +36,8 @@ const createProductController = async (req: Request, res: Response): Promise<voi
 
 const updateProductController = async (req: Request, res: Response): Promise<void> => {
     try {
-        const product = await updateProductService(Number(req.params.id), req.body);
+        const image_url: Express.Multer.File | undefined = req.file;
+        const product = await updateProductService(Number(req.params.id), {...req.body, image_url});
         res.status(200).json({message: "Product updated successfully. ", data: product});
     } catch (err) {
         res.status(500).json({message: (err as Error).message});
