@@ -1,6 +1,13 @@
 import multer, {type Multer, type StorageEngine} from "multer";
 import path from "path";
 import type {Request} from "express";
+import fs from "fs";
+
+const uploadDir = "uploads/";
+
+if (!fs.existsSync(uploadDir)) {
+    fs.mkdirSync(uploadDir, {recursive: true});
+}
 
 // storage config
 const storage: StorageEngine = multer.diskStorage({
