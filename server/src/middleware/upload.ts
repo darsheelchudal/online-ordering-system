@@ -1,4 +1,4 @@
-import multer, {type StorageEngine} from "multer";
+import multer, {type Multer, type StorageEngine} from "multer";
 import path from "path";
 import type {Request} from "express";
 
@@ -22,6 +22,5 @@ const fileFilter = (req: any, file: Express.Multer.File, cb: multer.FileFilterCa
     }
 }
 
-const upload = {storage, fileFilter};
+export const upload: Multer = multer({storage, fileFilter});
 
-export {upload};
