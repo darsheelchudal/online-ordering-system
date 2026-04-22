@@ -179,6 +179,9 @@ const ProductTable = () => {
                             Price
                         </th>
                         <th scope="col" className="px-6 py-3 font-medium">
+                            Image
+                        </th>
+                        <th scope="col" className="px-6 py-3 font-medium">
                             Stock Quantity
                         </th>
                         <th scope="col" className="px-6 py-3 font-medium">
@@ -214,6 +217,9 @@ const ProductTable = () => {
                                     <td className="px-6 py-4 font-semibold text-heading">
                                         {product.price}
                                     </td>
+                                    <td className="px-6 py-4 font-semibold text-heading">
+                                        <img src={product.image_url} className={`h-30 w-30`}/>
+                                    </td>
                                     <td className="px-6 py-4 font-semibold">
                                         {product.stockquantity}
                                     </td>
@@ -226,17 +232,19 @@ const ProductTable = () => {
                                     <td className="px-6 py-4 font-semibold text-heading">
                                         {new Date(product.created_at).toLocaleDateString()}
                                     </td>
-                                    <td className="px-6 py-4 flex gap-2">
-                                        <Link to={`/updateProduct/${product.product_id}`}>
-                                            <FaEdit size={20} className={`text-blue-500 cursor-pointer`}/>
-                                        </Link>
-                                        <MdDelete size={20}
-                                                  className={`cursor-pointer text-red-600`}
-                                                  onClick={() => {
-                                                      setSelectedProductId(product.product_id)
-                                                      setDeleteModalOpen(true);
-                                                  }}
-                                        />
+                                    <td className="px-6 py-4">
+                                        <div className={`flex gap-2`}>
+                                            <Link to={`/updateProduct/${product.product_id}`}>
+                                                <FaEdit size={20} className={`text-blue-500 cursor-pointer`}/>
+                                            </Link>
+                                            <MdDelete size={20}
+                                                      className={`cursor-pointer text-red-600`}
+                                                      onClick={() => {
+                                                          setSelectedProductId(product.product_id)
+                                                          setDeleteModalOpen(true);
+                                                      }}
+                                            />
+                                        </div>
 
                                     </td>
                                     <td className="px-6 py-4">
