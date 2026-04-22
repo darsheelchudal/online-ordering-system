@@ -12,7 +12,8 @@ const getAllProduct = async (): Promise<Product[]> => {
                                               LEFT JOIN category c
                                                         ON p.category_id = c.category_id
                                               LEFT JOIN supplier s
-                                                        ON p.supplier_id = s.supplier_id ORDER BY p.product_id ASC;
+                                                        ON p.supplier_id = s.supplier_id
+                                     ORDER BY p.product_id ASC;
     `);
     return result.rows;
 };
@@ -27,12 +28,12 @@ const getProductById = async (id: number): Promise<Product | null> => {
 };
 
 const createProduct = async (data: CreateProductDTO): Promise<Product> => {
-    const {name, price, stockQuantity, description, category_id, supplier_id} =
+    const {name, price, stockQuantity, description, category_id, supplier_id, image_url} =
         data;
     const result = await pool.query(
-        `INSERT INTO product(name, price, stockQuantity, description, category_id, supplier_id)
-         VALUES ($1, $2, $3, $4, $5, $6) RETURNING *`,
-        [name, price, stockQuantity, description, category_id, supplier_id],
+        `INSERT INTO product(name, price, stockQuantity, description, category_id, supplier_id, image_url)
+         VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING *`,
+        [name, price, stockQuantity, description, category_id, supplier_id, image_url],
     );
     return result.rows[0];
 };

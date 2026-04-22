@@ -28,7 +28,8 @@ const getCategoryByIdController = async (req: Request, res: Response): Promise<v
 };
 const createCategoryController = async (req: Request, res: Response): Promise<void> => {
     try {
-        const category = await createCategoryService(req.body);
+        const image_url: string | null = req.file ? `/uploads/${req.file.filename}` : null;
+        const category = await createCategoryService({...req.body, image_url});
         res.status(200).json({message: "Created successfully. ", data: category});
     } catch (err) {
         res.status(500).json({error: (err as Error).message});
@@ -36,7 +37,8 @@ const createCategoryController = async (req: Request, res: Response): Promise<vo
 };
 const updateCategoryController = async (req: Request, res: Response): Promise<void> => {
     try {
-        const category = await updateCategoryService(Number(req.params.id), req.body);
+        const image_url: string | null = req.file ? `/uploads/${req.file.filename}` : null;
+        const category = await updateCategoryService(Number(req.params.id), {...req.body, image_url});
         res.status(200).json({message: "Updated successfully. ", data: category});
     } catch (err) {
         res.status(400).json({error: (err as Error).message});

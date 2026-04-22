@@ -23,10 +23,10 @@ const getCategoryById = async (id: number): Promise<Category | null> => {
 
 // Create a new category
 const createCategory = async (data: CreateCategoryDTO): Promise<Category> => {
-    const {name, description} = data;
+    const {name, description, image_url} = data;
     const result = await pool.query(
-        "INSERT INTO category (name, description) VALUES ($1, $2) RETURNING *",
-        [name, description],
+        "INSERT INTO category (name, description, image_url) VALUES ($1, $2, $3) RETURNING *",
+        [name, description, image_url],
     );
     return result.rows[0];
 };
