@@ -5,12 +5,15 @@ import {CategoryType} from "../../../types/category.ts";
 import {SupplierType} from "../../../types/supplier.ts";
 import {toast} from "react-hot-toast"
 
+
 const CreateProduct = () => {
     const [categories, setCategories] = useState<CategoryType[]>([]);
     const [suppliers, setSuppliers] = useState<SupplierType[]>([]);
     const [submitting, setSubmitting] = useState(false);
     const [previewImage, setPreviewImage] = useState<string | null>(null);
     const fileInputRef = useRef<HTMLInputElement>(null);
+    const [selectedFile, setSelectedFile] = useState<File | null>(null);
+
 
     const navigate = useNavigate();
 
@@ -32,20 +35,15 @@ const CreateProduct = () => {
 
         const formData = new FormData(e.currentTarget);
 
-        const data = {
-            name: formData.get("name"),
-            price: formData.get("price"),
-            stockQuantity: Number(formData.get("stockQuantity")),
-            category_id: formData.get("category_id"),
-            supplier_id: formData.get("supplier_id"),
-            description: formData.get("description")
-        };
+
+        if (selectedFile) {
+            formData.append("image_url", selectedFile);
+        }
 
         try {
             const response = await fetch("http://localhost:8000/api/product", {
                 method: "POST",
-                headers: {"Content-Type": "application/json"},
-                body: JSON.stringify(data)
+                body: formData
             });
 
             if (response.ok) {
@@ -67,6 +65,7 @@ const CreateProduct = () => {
             // create a temporary url that the browser can use as an image <src>
             const url: string = URL.createObjectURL(file);
             setPreviewImage(url);
+            setSelectedFile(file);
         }
     }
 
