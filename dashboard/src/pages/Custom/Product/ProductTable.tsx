@@ -7,7 +7,7 @@ import Button from "../../../components/ui/button/Button.tsx";
 import {Link} from "react-router";
 import {toast} from "react-hot-toast";
 import {CiWarning} from "react-icons/ci";
-import {API_URL} from "../../../config/config.ts";
+import {BACKEND_API_URL} from "../../../config/config.ts";
 
 const ProductTable = () => {
     const [products, setProducts] = useState<ProductType[]>([]);
@@ -218,7 +218,7 @@ const ProductTable = () => {
                                         {product.price}
                                     </td>
                                     <td className="px-6 py-4 font-semibold text-heading">
-                                        <img src={`${API_URL}${product.image_url}`} className={`h-30 w-30`}/>
+                                        <img src={`${BACKEND_API_URL}${product.image_url}`} className={`h-30 w-30`}/>
                                     </td>
                                     <td className="px-6 py-4 font-semibold">
                                         {product.stockquantity}
