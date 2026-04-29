@@ -27,7 +27,7 @@ const UpdateProduct = () => {
             .then((response) => response.json())
             .then((data) => {
                 setProduct(data);
-                // Initialize the preview with the existing server image
+
                 if (data.image_url) {
                     setPreviewImage(`${API_URL}${data.image_url}`);
                 }
@@ -93,12 +93,11 @@ const UpdateProduct = () => {
 
         // Handle Image field
         if (selectedFile) {
-            // Append the key name your Multer backend expects (e.g., "image" or "product_image")
             formData.append("image_url", selectedFile);
-        } else if (!previewImage) {
-            // Logic if you want to tell the backend the image was deleted
-            formData.append("image_deleted", "true");
         }
+        // } else if (!previewImage) {
+        //     formData.append("image_deleted", "true");
+        // }
 
         try {
             const response = await fetch(`http://localhost:8000/api/product/${product_id}`, {
