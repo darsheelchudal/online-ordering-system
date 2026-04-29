@@ -68,7 +68,6 @@ const ProductTable = () => {
     }
 
     const handleDelete = async () => {
-        console.log("here");
         if (!selectedProductId) return;
         try {
             const response = await fetch(`http://localhost:8000/api/product/${selectedProductId}`, {
