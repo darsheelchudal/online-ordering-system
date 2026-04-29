@@ -15,6 +15,7 @@ const ProductTable = () => {
     const [deleteModalOpen, setDeleteModalOpen] = useState(false);
     const [selectedCategoryId, setSelectedCategoryId] = useState<number | null>(null);
 
+
     useEffect(() => {
         fetch("http://localhost:8000/api/category")
             .then((response) => response.json()
@@ -179,17 +180,20 @@ const ProductTable = () => {
                                     <td className="px-6 py-4 font-semibold">
                                         {new Date(category.created_at).toLocaleDateString()}
                                     </td>
-                                    <td className="px-6 py-4 flex gap-2">
-                                        <Link to={`/updateCategory/${category.category_id}`}>
-                                            <FaEdit size={20} className={`text-blue-500 cursor-pointer`}/>
-                                        </Link>
-                                        <MdDelete size={20}
-                                                  className={`cursor-pointer text-red-600`}
-                                                  onClick={() => {
-                                                      setSelectedCategoryId(category.category_id)
-                                                      setDeleteModalOpen(true);
-                                                  }}
-                                        />
+                                    <td className="px-6 py-4">
+                                        <div className={`flex gap-2`}>
+                                            <Link to={`/updateCategory/${category.category_id}`}>
+                                                <FaEdit size={20} className={`text-blue-500 cursor-pointer`}/>
+                                            </Link>
+                                            <MdDelete size={20}
+                                                      className={`cursor-pointer text-red-600`}
+                                                      onClick={() => {
+                                                          setSelectedCategoryId(category.category_id)
+                                                          setDeleteModalOpen(true);
+                                                      }}
+                                            />
+                                        </div>
+
 
                                     </td>
 
