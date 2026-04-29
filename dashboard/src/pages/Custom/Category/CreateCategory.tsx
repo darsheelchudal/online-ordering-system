@@ -1,13 +1,15 @@
 import Button from "../../../components/ui/button/Button.tsx";
-import {useState} from "react";
+import {useRef, useState} from "react";
 import {useNavigate} from "react-router";
 import {toast} from "react-hot-toast"
 
 const CreateCategory = () => {
     const [submitting, setSubmitting] = useState(false);
+    const [previewImage, setPreviewImage] = useState<string | null>(null);
+    const fileInputRef = useRef<HTMLInputElement>(null);
+    const [selectedFile, setSelectedFile] = useState<File | null>(null);
 
     const navigate = useNavigate();
-
 
 
     const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
@@ -16,16 +18,15 @@ const CreateCategory = () => {
 
         const formData = new FormData(e.currentTarget);
 
-        const data = {
-            name: formData.get("name"),
-            description: formData.get("description")
-        };
+
+        if (selectedFile) {
+            formData.append("category_image", selectedFile);
+        }
 
         try {
             const response = await fetch("http://localhost:8000/api/category", {
                 method: "POST",
-                headers: {"Content-Type": "application/json"},
-                body: JSON.stringify(data)
+                body: formData
             });
 
             if (response.ok) {
@@ -40,6 +41,29 @@ const CreateCategory = () => {
             setSubmitting(false);
         }
     };
+
+    const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const file: File | undefined = e.target.files?.[0];
+
+        if (file) {
+            const url: string = URL.createObjectURL(file);
+            setPreviewImage(url);
+            setSelectedFile(file);
+        }
+    }
+
+    const handleRemoveImage = (e: React.MouseEvent<HTMLButtonElement>) => {
+        e.preventDefault();
+        e.stopPropagation();
+
+        setPreviewImage(null);
+        setSelectedFile(null);
+
+        if (fileInputRef.current) {
+            fileInputRef.current.value = "";
+        }
+    }
+
 
     return (
         <div className="mx-auto max-w-270">
@@ -93,6 +117,84 @@ const CreateCategory = () => {
                             />
                         </div>
 
+                    </div>
+                    <div className="mb-6">
+                        <div className="relative flex items-center justify-center w-full">
+
+                            {/* Remove Button - Only shows when an image exists */}
+                            {previewImage && (
+                                <button
+                                    type="button"
+                                    onClick={handleRemoveImage}
+                                    className="absolute top-4 right-4 z-20 bg-red-600 text-white p-2 rounded-full hover:bg-red-700 shadow-lg transition-all focus:outline-none"
+                                    aria-label="Remove image"
+                                >
+                                    <svg
+                                        xmlns="http://www.w3.org/2000/svg"
+                                        width="20"
+                                        height="20"
+                                        fill="none"
+                                        viewBox="0 0 24 24"
+                                        stroke="currentColor"
+                                    >
+                                        <path
+                                            strokeLinecap="round"
+                                            strokeLinejoin="round"
+                                            strokeWidth="2"
+                                            d="M6 18L18 6M6 6l12 12"
+                                        />
+                                    </svg>
+                                </button>
+                            )}
+
+                            <label
+                                htmlFor="dropzone-file"
+                                className="flex flex-col items-center justify-center w-full h-64 bg-neutral-secondary-medium border border-dashed border-default-strong rounded-base cursor-pointer hover:bg-neutral-tertiary-medium overflow-hidden transition-colors"
+                            >
+                                {previewImage ? (
+                                    <img
+                                        src={previewImage}
+                                        alt="Preview"
+                                        className="h-full w-full object-contain rounded-base p-2"
+                                    />
+                                ) : (
+                                    <div className="flex flex-col items-center justify-center text-body pt-5 pb-6">
+                                        <svg
+                                            className="w-8 h-8 mb-4"
+                                            aria-hidden="true"
+                                            xmlns="http://www.w3.org/2000/svg"
+                                            width="24"
+                                            height="24"
+                                            fill="none"
+                                            viewBox="0 0 24 24"
+                                        >
+                                            <path
+                                                stroke="currentColor"
+                                                strokeLinecap="round"
+                                                strokeLinejoin="round"
+                                                strokeWidth="2"
+                                                d="M15 17h3a3 3 0 0 0 0-6h-.025a5.56 5.56 0 0 0 .025-.5A5.5 5.5 0 0 0 7.207 9.021C7.137 9.017 7.071 9 7 9a4 4 0 1 0 0 8h2.167M12 19v-9m0 0-2 2m2-2 2 2"
+                                            />
+                                        </svg>
+                                        <p className="mb-2 text-sm text-center">
+                                            <span className="font-semibold">Click to upload</span> or drag and drop
+                                        </p>
+                                        <p className="text-xs text-center text-gray-500">
+                                            SVG, PNG, JPG or GIF (MAX. 800x400px)
+                                        </p>
+                                    </div>
+                                )}
+
+                                <input
+                                    ref={fileInputRef}
+                                    id="dropzone-file"
+                                    type="file"
+                                    className="hidden"
+                                    onChange={handleFileChange}
+                                    accept="image/*"
+                                />
+                            </label>
+                        </div>
                     </div>
 
 

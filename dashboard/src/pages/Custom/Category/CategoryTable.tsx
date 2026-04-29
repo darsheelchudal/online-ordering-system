@@ -1,5 +1,4 @@
 import {useEffect, useState} from "react";
-import {ProductType} from "../../../types/product.ts";
 import {MdCreateNewFolder, MdDelete} from "react-icons/md";
 import Button from "../../../components/ui/button/Button.tsx";
 import {Link} from "react-router";
@@ -7,6 +6,7 @@ import {toast} from "react-hot-toast";
 import {CiWarning} from "react-icons/ci";
 import {CategoryType} from "../../../types/category.ts";
 import {FaEdit} from "react-icons/fa";
+import {BACKEND_API_URL} from "../../../config/config.ts";
 
 const ProductTable = () => {
     const [categories, setCategories] = useState<CategoryType[]>([]);
@@ -15,11 +15,12 @@ const ProductTable = () => {
     const [deleteModalOpen, setDeleteModalOpen] = useState(false);
     const [selectedCategoryId, setSelectedCategoryId] = useState<number | null>(null);
 
+
     useEffect(() => {
         fetch("http://localhost:8000/api/category")
             .then((response) => response.json()
             )
-            .then((data: ProductType[]) => {
+            .then((data: CategoryType[]) => {
                 setCategories(data);
                 setLoading(false);
             })
@@ -146,6 +147,9 @@ const ProductTable = () => {
                             Description
                         </th>
                         <th scope="col" className="px-6 py-3 font-medium">
+                            Image
+                        </th>
+                        <th scope="col" className="px-6 py-3 font-medium">
                             Created At
                         </th>
                         <th scope="col" className="px-6 py-3 font-medium">
@@ -170,20 +174,26 @@ const ProductTable = () => {
                                     <td className="px-6 py-4 font-semibold text-heading">
                                         {category.description}
                                     </td>
+                                    <td className="px-6 py-4 font-semibold text-heading">
+                                        <img src={`${BACKEND_API_URL}${category.image_url}`} className="h-30 w-30"/>
+                                    </td>
                                     <td className="px-6 py-4 font-semibold">
                                         {new Date(category.created_at).toLocaleDateString()}
                                     </td>
-                                    <td className="px-6 py-4 flex gap-2">
-                                        <Link to={`/updateCategory/${category.category_id}`}>
-                                            <FaEdit size={20} className={`text-blue-500 cursor-pointer`}/>
-                                        </Link>
-                                        <MdDelete size={20}
-                                                  className={`cursor-pointer text-red-600`}
-                                                  onClick={() => {
-                                                      setSelectedCategoryId(category.category_id)
-                                                      setDeleteModalOpen(true);
-                                                  }}
-                                        />
+                                    <td className="px-6 py-4">
+                                        <div className={`flex gap-2`}>
+                                            <Link to={`/updateCategory/${category.category_id}`}>
+                                                <FaEdit size={20} className={`text-blue-500 cursor-pointer`}/>
+                                            </Link>
+                                            <MdDelete size={20}
+                                                      className={`cursor-pointer text-red-600`}
+                                                      onClick={() => {
+                                                          setSelectedCategoryId(category.category_id)
+                                                          setDeleteModalOpen(true);
+                                                      }}
+                                            />
+                                        </div>
+
 
                                     </td>
 

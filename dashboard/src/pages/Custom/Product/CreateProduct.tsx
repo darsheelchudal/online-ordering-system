@@ -70,11 +70,9 @@ const CreateProduct = () => {
     }
 
     const handleRemoveImage = (e: React.MouseEvent<HTMLButtonElement>) => {
-        // 1. Prevent the click from bubbling up to the <label>
         e.preventDefault();
         e.stopPropagation();
 
-        // 2. Clear the state
         setPreviewImage(null);
 
         // 3. Reset the actual input value so you can re-upload the same file
@@ -204,7 +202,6 @@ const CreateProduct = () => {
                         ></textarea>
                     </div>
                     <div className="mb-6">
-                        {/* Container must be relative for the absolute button to work */}
                         <div className="relative flex items-center justify-center w-full">
 
                             {/* Remove Button - Only shows when an image exists */}
