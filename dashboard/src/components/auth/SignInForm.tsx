@@ -1,11 +1,11 @@
 import {useState} from "react";
-import {Link} from "react-router";
+import {Link, useNavigate} from "react-router";
 import {ChevronLeftIcon, EyeCloseIcon, EyeIcon} from "../../icons";
 import Label from "../form/Label";
 import Input from "../form/input/InputField";
 import Checkbox from "../form/input/Checkbox";
 import Button from "../ui/button/Button";
-import {useNavigate} from "react-router";
+import {useGoogleLogin} from "@react-oauth/google";
 
 export default function SignInForm() {
     const [showPassword, setShowPassword] = useState(false);
@@ -18,7 +18,59 @@ export default function SignInForm() {
 
     const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         setFormData({...formData, [e.target.name]: e.target.value});
-    }
+    };
+
+    // Triggered when Google authorization succeeds
+    const handleGoogleLoginSuccess = async (tokenResponse: any) => {
+        setLoading(true);
+        setError("");
+
+        // This is the implicit access_token or authorization code depending on your config
+        const googleToken = tokenResponse.access_token;
+
+        if (!googleToken) {
+            setLoading(false);
+            return;
+        }
+
+        console.log("Google Access Token received:", googleToken);
+
+        try {
+            const response = await fetch("http://localhost:8000/api/admin/login-google", {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({token: googleToken})
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(data.message || "Google Authentication Failed");
+            }
+
+            console.log("Google Login successful", data);
+
+            // Save your backend issued JWT
+            localStorage.setItem("token", data.result.token);
+            navigate("/");
+
+        } catch (err) {
+            setError((err as Error).message);
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    // Hook that transforms any click event into the Google OAuth popup flow
+    const triggerGoogleLogin = useGoogleLogin({
+        onSuccess: handleGoogleLoginSuccess,
+        onError: () => {
+            setError("Google Sign-In dropped or failed.");
+            setLoading(false);
+        }
+    });
 
     const handleLogin = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -40,18 +92,15 @@ export default function SignInForm() {
                 throw new Error(data.message || "Login Failed");
             }
 
-            // Store JWT Token and Role
             localStorage.setItem("token", data.result.token);
-
             navigate("/");
-
 
         } catch (err) {
             setError((err as Error).message);
         } finally {
             setLoading(false);
         }
-    }
+    };
 
     return (
         <div className="flex flex-col flex-1">
@@ -76,8 +125,16 @@ export default function SignInForm() {
                     </div>
                     <div>
                         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-5">
+                            {/* Tied triggerGoogleLogin to your original custom styled button */}
                             <button
-                                className="inline-flex items-center justify-center gap-3 py-3 text-sm font-normal text-gray-700 transition-colors bg-gray-100 rounded-lg px-7 hover:bg-gray-200 hover:text-gray-800 dark:bg-white/5 dark:text-white/90 dark:hover:bg-white/10">
+                                type="button"
+                                disabled={loading}
+                                onClick={() => {
+                                    setLoading(true);
+                                    triggerGoogleLogin();
+                                }}
+                                className="inline-flex items-center justify-center gap-3 py-3 text-sm font-normal text-gray-700 transition-colors bg-gray-100 rounded-lg px-7 hover:bg-gray-200 hover:text-gray-800 dark:bg-white/5 dark:text-white/90 dark:hover:bg-white/10 disabled:opacity-50"
+                            >
                                 <svg
                                     width="20"
                                     height="20"
@@ -102,10 +159,12 @@ export default function SignInForm() {
                                         fill="#EB4335"
                                     />
                                 </svg>
-                                Sign in with Google
+                                {loading ? "Connecting..." : "Sign in with Google"}
                             </button>
                             <button
-                                className="inline-flex items-center justify-center gap-3 py-3 text-sm font-normal text-gray-700 transition-colors bg-gray-100 rounded-lg px-7 hover:bg-gray-200 hover:text-gray-800 dark:bg-white/5 dark:text-white/90 dark:hover:bg-white/10">
+                                type="button"
+                                className="inline-flex items-center justify-center gap-3 py-3 text-sm font-normal text-gray-700 transition-colors bg-gray-100 rounded-lg px-7 hover:bg-gray-200 hover:text-gray-800 dark:bg-white/5 dark:text-white/90 dark:hover:bg-white/10"
+                            >
                                 <svg
                                     width="21"
                                     className="fill-current"
@@ -125,9 +184,9 @@ export default function SignInForm() {
                                 <div className="w-full border-t border-gray-200 dark:border-gray-800"></div>
                             </div>
                             <div className="relative flex justify-center text-sm">
-                <span className="p-2 text-gray-400 bg-white dark:bg-gray-900 sm:px-5 sm:py-2">
-                  Or
-                </span>
+                                <span className="p-2 text-gray-400 bg-white dark:bg-gray-900 sm:px-5 sm:py-2">
+                                    Or
+                                </span>
                             </div>
                         </div>
 
@@ -142,8 +201,13 @@ export default function SignInForm() {
                                     <Label>
                                         Email <span className="text-error-500">*</span>{" "}
                                     </Label>
-                                    <Input name={`email`} type={`email`} placeholder="info@gmail.com"
-                                           value={formData.email} onChange={handleInputChange}/>
+                                    <Input
+                                        name="email"
+                                        type="email"
+                                        placeholder="info@gmail.com"
+                                        value={formData.email}
+                                        onChange={handleInputChange}
+                                    />
                                 </div>
                                 <div>
                                     <Label>
@@ -152,22 +216,21 @@ export default function SignInForm() {
                                     <div className="relative">
                                         <Input
                                             type={showPassword ? "text" : "password"}
-                                            name={`password`}
+                                            name="password"
                                             placeholder="Enter your password"
                                             value={formData.password}
                                             onChange={handleInputChange}
-
                                         />
                                         <span
                                             onClick={() => setShowPassword(!showPassword)}
                                             className="absolute z-30 -translate-y-1/2 cursor-pointer right-4 top-1/2"
                                         >
-                      {showPassword ? (
-                          <EyeIcon className="fill-gray-500 dark:fill-gray-400 size-5"/>
-                      ) : (
-                          <EyeCloseIcon className="fill-gray-500 dark:fill-gray-400 size-5"/>
-                      )}
-                    </span>
+                                            {showPassword ? (
+                                                <EyeIcon className="fill-gray-500 dark:fill-gray-400 size-5"/>
+                                            ) : (
+                                                <EyeCloseIcon className="fill-gray-500 dark:fill-gray-400 size-5"/>
+                                            )}
+                                        </span>
                                     </div>
                                 </div>
                                 <div className="flex items-center justify-between">
@@ -175,8 +238,8 @@ export default function SignInForm() {
                                         <Checkbox checked={isChecked} onChange={setIsChecked}/>
                                         <span
                                             className="block font-normal text-gray-700 text-theme-sm dark:text-gray-400">
-                      Keep me logged in
-                    </span>
+                                            Keep me logged in
+                                        </span>
                                     </div>
                                     <Link
                                         to="/reset-password"
@@ -187,7 +250,7 @@ export default function SignInForm() {
                                 </div>
                                 <div>
                                     <Button className="w-full" size="sm" disabled={loading}>
-                                        {loading ? "Signing in..." : "Sign in"}
+                                        {loading ? "Processing..." : "Sign in"}
                                     </Button>
                                 </div>
                             </div>
