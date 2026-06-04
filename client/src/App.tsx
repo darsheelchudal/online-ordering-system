@@ -1,31 +1,18 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type FormEvent } from "react";
 import "./App.css";
 import CategoryList from "./pages/CategoryList";
 import ProductList from "./pages/ProductList";
 import LocationPicker from "./components/LocationPicker";
 import { getCategories } from "./services/categoryService";
-import { loginCustomer, registerCustomer } from "./services/customerService";
 import { createOrder } from "./services/orderService";
 import { getProducts } from "./services/productService";
-import type { Customer } from "./types/customer";
+import { useCart } from "./context/CartContext";
+import { useCustomerSession } from "./hooks/useCustomerSession";
+import type { CustomerAuthFormValues } from "./types/auth";
 import type { Category } from "./types/category";
 import type { Product } from "./types/product";
+import { formatCoordinatesLabel } from "./utils/location";
 import { getProductStock } from "./utils/product";
-
-const AUTH_STORAGE_KEY = "ordering-client-auth";
-
-interface StoredAuth {
-    token: string;
-    customer: Customer;
-}
-
-interface AuthFormState {
-    name: string;
-    email: string;
-    password: string;
-    address: string;
-    phone: string;
-}
 
 interface DeliveryFormState {
     delivery_address: string;
@@ -35,7 +22,7 @@ interface DeliveryFormState {
     payment_status: string;
 }
 
-const initialAuthForm: AuthFormState = {
+const initialAuthForm: CustomerAuthFormValues = {
     name: "",
     email: "",
     password: "",
@@ -55,17 +42,14 @@ function App() {
     const [categories, setCategories] = useState<Category[]>([]);
     const [products, setProducts] = useState<Product[]>([]);
     const [selectedCategoryId, setSelectedCategoryId] = useState<number | "all">("all");
-    const [cart, setCart] = useState<Record<number, number>>({});
+    const { cart, setItemQuantity, clearCart } = useCart();
 
     const [loadingCatalog, setLoadingCatalog] = useState(true);
     const [catalogError, setCatalogError] = useState<string | null>(null);
 
     const [isRegisterMode, setIsRegisterMode] = useState(false);
-    const [authForm, setAuthForm] = useState<AuthFormState>(initialAuthForm);
-    const [authToken, setAuthToken] = useState("");
-    const [authCustomer, setAuthCustomer] = useState<Customer | null>(null);
-    const [authError, setAuthError] = useState<string | null>(null);
-    const [authLoading, setAuthLoading] = useState(false);
+    const [authForm, setAuthForm] = useState<CustomerAuthFormValues>(initialAuthForm);
+    const { authToken, authCustomer, authError, authLoading, submitAuth, logout } = useCustomerSession();
 
     const [deliveryForm, setDeliveryForm] = useState<DeliveryFormState>(initialDeliveryForm);
     const [orderLoading, setOrderLoading] = useState(false);
@@ -88,23 +72,6 @@ function App() {
         };
 
         loadCatalog();
-    }, []);
-
-    useEffect(() => {
-        const storedAuth = localStorage.getItem(AUTH_STORAGE_KEY);
-        if (!storedAuth) {
-            return;
-        }
-
-        try {
-            const parsed = JSON.parse(storedAuth) as StoredAuth;
-            if (parsed.token && parsed.customer) {
-                setAuthToken(parsed.token);
-                setAuthCustomer(parsed.customer);
-            }
-        } catch {
-            localStorage.removeItem(AUTH_STORAGE_KEY);
-        }
     }, []);
 
     const categoryNameById = useMemo(() => {
@@ -143,16 +110,7 @@ function App() {
     }, [cartItems]);
 
     const updateCartQuantity = (productId: number, nextQuantity: number) => {
-        setCart((currentCart) => {
-            if (nextQuantity <= 0) {
-                const { [productId]: _removed, ...remaining } = currentCart;
-                return remaining;
-            }
-            return {
-                ...currentCart,
-                [productId]: nextQuantity,
-            };
-        });
+        setItemQuantity(productId, nextQuantity);
     };
 
     const increaseItem = (product: Product) => {
@@ -169,52 +127,24 @@ function App() {
         updateCartQuantity(productId, currentQuantity - 1);
     };
 
-    const persistAuth = (token: string, customer: Customer) => {
-        const payload: StoredAuth = { token, customer };
-        localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(payload));
-        setAuthToken(token);
-        setAuthCustomer(customer);
-    };
-
-    const handleAuthSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
+    const handleAuthSubmit = async (event: FormEvent<HTMLFormElement>) => {
         event.preventDefault();
 
-        setAuthError(null);
         setOrderSuccess(null);
-        setAuthLoading(true);
 
         try {
-            if (isRegisterMode) {
-                await registerCustomer({
-                    name: authForm.name,
-                    email: authForm.email,
-                    password: authForm.password,
-                    address: authForm.address,
-                    phone: authForm.phone,
-                });
-            }
-
-            const result = await loginCustomer({
-                email: authForm.email,
-                password: authForm.password,
-            });
-
-            persistAuth(result.token, result.customer);
+            await submitAuth(authForm, isRegisterMode);
             setAuthForm((currentForm) => ({
                 ...currentForm,
                 password: "",
             }));
-        } catch (error) {
-            setAuthError((error as Error).message);
-        } finally {
-            setAuthLoading(false);
+        } catch {
+            // Error state is handled inside the session hook.
         }
     };
 
     const handleLogout = () => {
-        setAuthToken("");
-        setAuthCustomer(null);
-        localStorage.removeItem(AUTH_STORAGE_KEY);
+        logout();
     };
 
     const handlePlaceOrder = async () => {
@@ -260,7 +190,7 @@ function App() {
             );
 
             setOrderSuccess(`${response.message} Order ID: ${response.data.order_id}`);
-            setCart({});
+            clearCart();
         } catch (error) {
             setOrderError((error as Error).message);
         } finally {
@@ -376,6 +306,34 @@ function App() {
                                             </>
                                         ) : null}
 
+                                        <div className="rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-4">
+                                            <div className="mb-3 flex items-center justify-between gap-2">
+                                                <div>
+                                                    <p className="text-sm font-semibold text-slate-900">OAuth preview</p>
+                                                    <p className="text-xs text-slate-500">Design placeholder for a future auth rollout.</p>
+                                                </div>
+                                                <span className="rounded-full bg-slate-200 px-2 py-1 text-[11px] font-semibold uppercase tracking-wide text-slate-600">
+                                                    Coming soon
+                                                </span>
+                                            </div>
+                                            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                                                <button
+                                                    type="button"
+                                                    disabled
+                                                    className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-500 opacity-70"
+                                                >
+                                                    Continue with Google
+                                                </button>
+                                                <button
+                                                    type="button"
+                                                    disabled
+                                                    className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-500 opacity-70"
+                                                >
+                                                    Continue with GitHub
+                                                </button>
+                                            </div>
+                                        </div>
+
                                         <button
                                             type="submit"
                                             disabled={authLoading}
@@ -440,6 +398,14 @@ function App() {
                                         onLocationChange={(position) =>
                                             setDeliveryForm({
                                                 ...deliveryForm,
+                                                delivery_lat: Number(position.lat.toFixed(6)),
+                                                delivery_lon: Number(position.lng.toFixed(6)),
+                                            })
+                                        }
+                                        onCurrentLocationChange={(position) =>
+                                            setDeliveryForm({
+                                                ...deliveryForm,
+                                                delivery_address: formatCoordinatesLabel(position),
                                                 delivery_lat: Number(position.lat.toFixed(6)),
                                                 delivery_lon: Number(position.lng.toFixed(6)),
                                             })
