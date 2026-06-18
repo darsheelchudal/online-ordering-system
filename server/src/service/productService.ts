@@ -10,6 +10,7 @@ import {getCategoryById} from "../repository/categoryRepository.js";
 import {getSupplierById} from "../repository/supplierRepository.js";
 
 import type {CreateProductDTO, Product, UpdateProductDTO} from "../types/product.types.js";
+import {deleteFile} from "../utils/file.js";
 
 
 const getAllProductService = async (): Promise<Product[]> => {
@@ -53,6 +54,9 @@ const deleteProductService = async (id: number): Promise<Product | null> => {
         throw new Error("The product with this ID is not valid. ");
     }
     const result = await deleteProduct(id);
+    if (result && result.image_url) {
+        deleteFile(result.image_url);
+    }
     return result;
 }
 

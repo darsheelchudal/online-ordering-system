@@ -62,4 +62,41 @@ const loginAdminService = async (data: LoginAdminDTO) => {
     }
 }
 
-export {createAdminService, loginAdminService}
+const googleLoginAdminService = async (data: { email: string; name?: string }) => {
+    if (!data.email) {
+        throw new Error("Email is required for Google login.");
+    }
+
+    let admin = await getAdminByEmail(data.email);
+    if (!admin) {
+        // Automatically create a new admin if they login with Google
+        admin = await createAdmin({
+            name: data.name || data.email.split("@")[0],
+            email: data.email,
+            password: "" // Empty password for OAuth users
+        });
+    }
+
+    const token = jwt.sign(
+        {
+            admin_id: admin.admin_id,
+            email: admin.email,
+            role: "ADMIN"
+        },
+        process.env.JWT_SECRET as string,
+        {
+            expiresIn: "1d"
+        }
+    );
+
+    return {
+        token,
+        admin: {
+            admin_id: admin.admin_id,
+            name: admin.name,
+            email: admin.email
+        }
+    }
+}
+
+export {createAdminService, loginAdminService, googleLoginAdminService}
