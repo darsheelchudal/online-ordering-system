@@ -1,4 +1,4 @@
-import {createOrderItem, createOrders} from "../repository/ordersRepository.js";
+import {createOrderItem, createOrders, getAllOrdersWithDetails, assignDeliveryPerson} from "../repository/ordersRepository.js";
 import {pool} from "../config/dbConnection.js";
 import type {CreateOrderDTO} from "../types/orders.types.js";
 import {getProductById} from "../repository/productRepository.js";
@@ -61,5 +61,12 @@ const createOrdersService = async (
     }
 }
 
+const getAllOrdersService = async () => {
+    return await getAllOrdersWithDetails();
+}
 
-export {createOrdersService}
+const assignDeliveryPersonService = async (order_id: number, deliveryPerson_id: number) => {
+    return await assignDeliveryPerson(order_id, deliveryPerson_id);
+}
+
+export {createOrdersService, getAllOrdersService, assignDeliveryPersonService}

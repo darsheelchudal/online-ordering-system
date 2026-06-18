@@ -35,6 +35,41 @@ const createOrderItem = async (client: any, order_id: number, product_id: number
     return result.rows;
 }
 
+const getAllOrdersWithDetails = async (): Promise<any[]> => {
+    const ordersResult = await pool.query(`
+        SELECT o.*, 
+               c.name AS customer_name, c.email AS customer_email, c.phone AS customer_phone,
+               d.name AS delivery_person_name, d.phone AS delivery_person_phone
+        FROM orders o
+        LEFT JOIN customer c ON o.customer_id = c.customer_id
+        LEFT JOIN deliveryPerson d ON o.deliveryPerson_id = d.deliveryPerson_id
+        ORDER BY o.order_id DESC
+    `);
+    
+    const itemsResult = await pool.query(`
+        SELECT oi.*, p.name AS product_name, p.image_url
+        FROM orderItem oi
+        JOIN product p ON oi.product_id = p.product_id
+    `);
+    
+    const orders = ordersResult.rows;
+    const items = itemsResult.rows;
+    
+    return orders.map(order => ({
+        ...order,
+        items: items.filter((item: any) => item.order_id === order.order_id)
+    }));
+}
 
-export {createOrders, createOrderItem, getOrderById}
+const assignDeliveryPerson = async (order_id: number, deliveryPerson_id: number): Promise<Orders | null> => {
+    const result = await pool.query(`
+        UPDATE orders
+        SET deliveryPerson_id = $1, status = 'assigned', updated_at = CURRENT_TIMESTAMP
+        WHERE order_id = $2
+        RETURNING *
+    `, [deliveryPerson_id, order_id]);
+    return result.rows[0] || null;
+}
+
+export {createOrders, createOrderItem, getOrderById, getAllOrdersWithDetails, assignDeliveryPerson}
 
