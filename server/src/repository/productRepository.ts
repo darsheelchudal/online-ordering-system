@@ -88,7 +88,7 @@ const updateProduct = async (id: number, data: UpdateProductDTO): Promise<Produc
                                          updated_at = CURRENT_TIMESTAMP
                                      WHERE product_id = $${fields.length + 1} RETURNING *`, [...values, id]);
 
-    return result.rows[1];
+    return result.rows[0] || null;
 };
 
 const deleteProduct = async (id: number): Promise<Product | null> => {

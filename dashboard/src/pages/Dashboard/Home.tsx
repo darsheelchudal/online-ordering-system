@@ -1,39 +1,32 @@
 import EcommerceMetrics from "../../components/ecommerce/EcommerceMetrics";
-import MonthlySalesChart from "../../components/ecommerce/MonthlySalesChart";
-import StatisticsChart from "../../components/ecommerce/StatisticsChart";
-import MonthlyTarget from "../../components/ecommerce/MonthlyTarget";
 import RecentOrders from "../../components/ecommerce/RecentOrders";
-import DemographicCard from "../../components/ecommerce/DemographicCard";
+import LowStockAlerts from "../../components/ecommerce/LowStockAlerts";
+import QuickActions from "../../components/ecommerce/QuickActions";
 import PageMeta from "../../components/common/PageMeta";
 
 export default function Home() {
   return (
     <>
       <PageMeta
-        title="React.js Ecommerce Dashboard | TailAdmin - React.js Admin Dashboard Template"
-        description="This is React.js Ecommerce Dashboard page for TailAdmin - React.js Tailwind CSS Admin Dashboard Template"
+        title="Admin Control Center | Online Ordering System"
+        description="Real-time dashboard for managing products, categories, stock inventory, and customer orders."
       />
-      <div className="grid grid-cols-12 gap-4 md:gap-6">
-        <div className="col-span-12 space-y-6 xl:col-span-7">
-          <EcommerceMetrics />
+      <div className="space-y-6">
+        {/* Top Live Statistics Cards */}
+        <EcommerceMetrics />
 
-          <MonthlySalesChart />
-        </div>
+        {/* Quick Action Shortcuts Panel */}
+        <QuickActions />
 
-        <div className="col-span-12 xl:col-span-5">
-          <MonthlyTarget />
-        </div>
+        {/* Grid Layout: Low Stock Alerts & Recent Orders */}
+        <div className="grid grid-cols-12 gap-6">
+          <div className="col-span-12 xl:col-span-4">
+            <LowStockAlerts />
+          </div>
 
-        <div className="col-span-12">
-          <StatisticsChart />
-        </div>
-
-        <div className="col-span-12 xl:col-span-5">
-          <DemographicCard />
-        </div>
-
-        <div className="col-span-12 xl:col-span-7">
-          <RecentOrders />
+          <div className="col-span-12 xl:col-span-8">
+            <RecentOrders />
+          </div>
         </div>
       </div>
     </>

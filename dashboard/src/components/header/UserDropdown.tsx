@@ -15,8 +15,12 @@ export default function UserDropdown() {
         setIsOpen(false);
     }
 
+    const adminData = localStorage.getItem("admin");
+    const admin = adminData ? JSON.parse(adminData) : { name: "Admin", email: "admin@pimjo.com" };
+
     const handleLogout = () => {
         localStorage.removeItem("token");
+        localStorage.removeItem("admin");
         navigate("/signin");
     }
     return (
@@ -29,7 +33,7 @@ export default function UserDropdown() {
           <img src="/images/user/owner.jpg" alt="User"/>
         </span>
 
-                <span className="block mr-1 font-medium text-theme-sm">Musharof</span>
+                <span className="block mr-1 font-medium text-theme-sm">{admin.name}</span>
                 <svg
                     className={`stroke-gray-500 dark:stroke-gray-400 transition-transform duration-200 ${
                         isOpen ? "rotate-180" : ""
@@ -57,10 +61,10 @@ export default function UserDropdown() {
             >
                 <div>
           <span className="block font-medium text-gray-700 text-theme-sm dark:text-gray-400">
-            Musharof Chowdhury
+            {admin.name}
           </span>
                     <span className="mt-0.5 block text-theme-xs text-gray-500 dark:text-gray-400">
-            randomuser@pimjo.com
+            {admin.email}
           </span>
                 </div>
 
