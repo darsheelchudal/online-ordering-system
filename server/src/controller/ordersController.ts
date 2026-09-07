@@ -1,4 +1,4 @@
-import {createOrdersService, getAllOrdersService, assignDeliveryPersonService} from "../service/ordersService.js";
+import {createOrdersService, getAllOrdersService, getCustomerOrdersService, assignDeliveryPersonService} from "../service/ordersService.js";
 import type {Request, Response} from "express";
 
 const createOrdersController = async (req: Request, res: Response): Promise<void> => {
@@ -15,6 +15,16 @@ const createOrdersController = async (req: Request, res: Response): Promise<void
 const getAllOrdersController = async (req: Request, res: Response): Promise<void> => {
     try {
         const orders = await getAllOrdersService();
+        res.status(200).json(orders);
+    } catch (err) {
+        res.status(500).json({message: (err as Error).message});
+    }
+}
+
+const getCustomerOrdersController = async (req: Request, res: Response): Promise<void> => {
+    try {
+        const customer_id = (req as any).customer.customer_id;
+        const orders = await getCustomerOrdersService(customer_id);
         res.status(200).json(orders);
     } catch (err) {
         res.status(500).json({message: (err as Error).message});
@@ -43,4 +53,4 @@ const assignDeliveryPersonController = async (req: Request, res: Response): Prom
     }
 }
 
-export {createOrdersController, getAllOrdersController, assignDeliveryPersonController};
+export {createOrdersController, getAllOrdersController, getCustomerOrdersController, assignDeliveryPersonController};

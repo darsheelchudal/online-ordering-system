@@ -19,12 +19,16 @@ const getDeliveryPersonById = async (id: number): Promise<DeliveryPerson | null>
     return result.rows[0] || null;
 }
 
+    const getDeliveryPersonByEmail = async (email: string): Promise<DeliveryPerson | null> => {
+        const result = await pool.query(`SELECT * FROM deliveryPerson WHERE email = $1`, [email]);
+        return result.rows[0] || null;
+    }
+
 const createDeliveryPerson = async (data: CreateDeliveryPersonDTO): Promise<DeliveryPerson> => {
-    const result = await pool.query(`INSERT INTO deliveryPerson(name, phone)
-                                     VALUES ($1, $2) RETURNING *`, [data.name, data.phone])
+    const result = await pool.query(`INSERT INTO deliveryPerson(name, phone, email, password)
+                                     VALUES ($1, $2, $3, $4) RETURNING *`, [data.name, data.phone, data.email, data.password])
     return result.rows[0];
 }
-
 
 const updateDeliveryPerson = async (id: number, data: UpdateDeliveryPersonDTO): Promise<DeliveryPerson | null> => {
     const result = await pool.query(`UPDATE deliveryPerson
@@ -57,7 +61,8 @@ const deleteDeliveryPerson = async (id: number): Promise<DeliveryPerson | null> 
 export {
     getAllDeliveryPerson,
     getDeliveryPersonById,
-    createDeliveryPerson,
+        createDeliveryPerson,
+        getDeliveryPersonByEmail,
     updateDeliveryPerson,
     updateLocation,
     deleteDeliveryPerson

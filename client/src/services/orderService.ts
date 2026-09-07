@@ -1,5 +1,5 @@
 import { apiRequest } from "./api";
-import type { CreateOrderPayload } from "../types/order";
+import type { CreateOrderPayload, CustomerOrder } from "../types/order";
 
 interface CreateOrderResponse {
   message: string;
@@ -15,4 +15,11 @@ export const createOrder = (payload: CreateOrderPayload, token: string) =>
       Authorization: `Bearer ${token}`,
     },
     body: payload,
+  });
+
+export const getCustomerOrders = (token: string) =>
+  apiRequest<CustomerOrder[]>("/orders/mine", {
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
   });

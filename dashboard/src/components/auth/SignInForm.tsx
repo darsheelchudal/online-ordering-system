@@ -13,6 +13,7 @@ export default function SignInForm() {
     const navigate = useNavigate();
 
     const [formData, setFormData] = useState({email: "", password: ""});
+    const [loginRole, setLoginRole] = useState<"admin" | "delivery">("admin");
     const [error, setError] = useState("");
     const [loading, setLoading] = useState(false);
 
@@ -31,7 +32,9 @@ export default function SignInForm() {
         setError("");
 
         try {
-            const response = await fetch("http://localhost:8000/api/admin/login", {
+            const response = await fetch(loginRole === "admin"
+                ? "http://localhost:8000/api/admin/login"
+                : "http://localhost:8000/api/deliveryPerson/login", {
                 method: "POST",
                 headers: {"Content-Type": "application/json"},
                 body: JSON.stringify(formData)
@@ -45,11 +48,17 @@ export default function SignInForm() {
                 throw new Error(data.message || "Login Failed");
             }
 
-            // Store JWT Token and Admin details
+            // Store the role-specific session for protected dashboard views.
             localStorage.setItem("token", data.result.token);
-            localStorage.setItem("admin", JSON.stringify(data.result.admin));
+            if (loginRole === "admin") {
+                localStorage.setItem("admin", JSON.stringify(data.result.admin));
+                localStorage.removeItem("deliveryPerson");
+            } else {
+                localStorage.setItem("deliveryPerson", JSON.stringify(data.result.deliveryPerson));
+                localStorage.removeItem("admin");
+            }
 
-            navigate("/");
+            navigate(loginRole === "admin" ? "/" : "/delivery");
         } catch (err) {
             setError((err as Error).message);
         } finally {
@@ -266,6 +275,19 @@ export default function SignInForm() {
                         )}
                         <form onSubmit={handleLogin}>
                             <div className="space-y-6">
+                                <div>
+                                    <Label>Sign in as</Label>
+                                    <div className="grid grid-cols-2 gap-2 rounded-lg bg-gray-100 p-1 dark:bg-white/5">
+                                        <button type="button" onClick={() => setLoginRole("admin")}
+                                                className={`rounded-md px-3 py-2 text-sm font-medium ${loginRole === "admin" ? "bg-white text-brand-600 shadow-sm dark:bg-gray-800" : "text-gray-500"}`}>
+                                            Admin
+                                        </button>
+                                        <button type="button" onClick={() => setLoginRole("delivery")}
+                                                className={`rounded-md px-3 py-2 text-sm font-medium ${loginRole === "delivery" ? "bg-white text-brand-600 shadow-sm dark:bg-gray-800" : "text-gray-500"}`}>
+                                            Delivery Person
+                                        </button>
+                                    </div>
+                                </div>
                                 <div>
                                     <Label>
                                         Email <span className="text-error-500">*</span>{" "}

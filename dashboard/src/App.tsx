@@ -21,6 +21,7 @@ import CreateSupplier from "./pages/Custom/Supplier/CreateSupplier.tsx";
 import UpdateSupplier from "./pages/Custom/Supplier/UpdateSupplier.tsx";
 
 import OrderTable from "./pages/Custom/Orders/OrderTable.tsx";
+import DeliveryHome from "./pages/Custom/DeliveryHome.tsx";
 
 export default function App() {
     return (
@@ -32,6 +33,7 @@ export default function App() {
                 <Routes>
                     {/*Protected Route*/}
                     <Route element={<ProtectedRoute/>}>
+                        <Route path="/delivery" element={<DeliveryHome/>}/>
                         {/* Dashboard Layout */}
                         <Route element={<AppLayout/>}>
                             <Route index path="/" element={<Home/>}/>
