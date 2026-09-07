@@ -4,8 +4,11 @@ import {
     createDeliveryPerson,
     updateDeliveryPerson,
     updateLocation,
-    deleteDeliveryPerson
-} from "../repository/deliveryPersonRepository.js"
+    deleteDeliveryPerson,
+    getDeliveryPersonByEmail
+ } from "../repository/deliveryPersonRepository.js";
+ import bcrypt from "bcryptjs";
+ import jwt from "jsonwebtoken";
 import type {
     DeliveryPerson,
     UpdateDeliveryPersonDTO,
@@ -24,8 +27,8 @@ const getDeliveryPersonByIdService = async (id: number): Promise<DeliveryPerson 
 }
 
 const createDeliveryPersonService = async (data: CreateDeliveryPersonDTO): Promise<DeliveryPerson> => {
-    if (!data.name || !data.phone) {
-        throw new Error("Name and Phone can't be empty. ");
+    if (!data.name || !data.phone || !data.email || !data.password) {
+        throw new Error("Name, phone, email, and password are required. ");
     }
 
     const deliveryPeople = await getAllDeliveryPerson();
@@ -34,7 +37,11 @@ const createDeliveryPersonService = async (data: CreateDeliveryPersonDTO): Promi
         throw new Error("DeliveryPerson with this phone already exists. ");
     }
 
-    const deliveryPerson = await createDeliveryPerson(data);
+    const deliveryPerson = await createDeliveryPerson({
+        ...data,
+        email: data.email.trim().toLowerCase(),
+        password: await bcrypt.hash(data.password, 10)
+    });
     return deliveryPerson;
 }
 
@@ -65,11 +72,37 @@ const deleteDeliveryPersonService = async (id: number): Promise<DeliveryPerson |
     return deliveryPerson;
 }
 
+const loginDeliveryPersonService = async (data: {email: string; password: string}) => {
+    if (!data.email || !data.password) {
+        throw new Error("Email and password can't be empty.");
+    }
+
+    const deliveryPerson = await getDeliveryPersonByEmail(data.email.trim().toLowerCase());
+    if (!deliveryPerson?.password || !(await bcrypt.compare(data.password, deliveryPerson.password))) {
+        throw new Error("Invalid email or password.");
+    }
+
+    const token = jwt.sign(
+        {deliveryperson_id: deliveryPerson.deliveryperson_id, email: deliveryPerson.email, role: "DELIVERY_PERSON"},
+        process.env.JWT_SECRET as string,
+        {expiresIn: "1d"}
+    );
+
+    return {token, deliveryPerson: {
+        deliveryperson_id: deliveryPerson.deliveryperson_id,
+        name: deliveryPerson.name,
+        email: deliveryPerson.email,
+        phone: deliveryPerson.phone,
+        status: deliveryPerson.status
+    }};
+}
+
 export {
     getAllDeliveryPersonService,
     getDeliveryPersonByIdService,
     createDeliveryPersonService,
     updateDeliveryPersonService,
     updateLocationService,
-    deleteDeliveryPersonService
+    deleteDeliveryPersonService,
+    loginDeliveryPersonService
 }

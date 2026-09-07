@@ -4,6 +4,7 @@ import ProductList from "./pages/ProductList";
 import CartDrawer from "./components/CartDrawer";
 import { getCategories } from "./services/categoryService";
 import { createOrder } from "./services/orderService";
+import { getCustomerOrders } from "./services/orderService";
 import { getProducts } from "./services/productService";
 import { useCart } from "./context/CartContext";
 import { useCustomerSession } from "./hooks/useCustomerSession";
@@ -11,6 +12,8 @@ import type { CustomerAuthFormValues } from "./types/auth";
 import type { Category } from "./types/category";
 import type { Product } from "./types/product";
 import { getProductStock } from "./utils/product";
+import MyOrders from "./components/MyOrders";
+import type { CustomerOrder } from "./types/order";
 
 interface DeliveryFormState {
   delivery_address: string;
@@ -55,6 +58,9 @@ function App() {
   const [authForm, setAuthForm] = useState<CustomerAuthFormValues>(initialAuthForm);
   const [localAuthError, setLocalAuthError] = useState<string | null>(null);
   const { authToken, authCustomer, authError, authLoading, submitAuth, logout } = useCustomerSession();
+  const [customerOrders, setCustomerOrders] = useState<CustomerOrder[]>([]);
+  const [ordersLoading, setOrdersLoading] = useState(false);
+  const [ordersError, setOrdersError] = useState<string | null>(null);
 
   // Cart Drawer State
   const [isCartOpen, setIsCartOpen] = useState(false);
@@ -82,6 +88,20 @@ function App() {
   useEffect(() => {
     fetchCatalogData();
   }, []);
+
+  useEffect(() => {
+    if (!authToken) {
+      setCustomerOrders([]);
+      return;
+    }
+
+    setOrdersLoading(true);
+    setOrdersError(null);
+    getCustomerOrders(authToken)
+      .then(setCustomerOrders)
+      .catch((error) => setOrdersError((error as Error).message))
+      .finally(() => setOrdersLoading(false));
+  }, [authToken]);
 
   const categoryNameById = useMemo(() => {
     return categories.reduce<Record<number, string>>((accumulator, category) => {
@@ -239,6 +259,8 @@ function App() {
       );
 
       setOrderSuccess(`Order placed successfully! Order ID: #${response.data.order_id}`);
+      const latestOrders = await getCustomerOrders(authToken);
+      setCustomerOrders(latestOrders);
       clearCart();
       // Refetch catalog to show updated stock levels!
       fetchCatalogData();
@@ -410,6 +432,9 @@ function App() {
               onDecrease={decreaseItem}
             />
           </div>
+        )}
+        {authCustomer && (
+          <MyOrders orders={customerOrders} loading={ordersLoading} error={ordersError} />
         )}
       </main>
 

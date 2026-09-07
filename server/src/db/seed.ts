@@ -14,6 +14,7 @@ export async function runSeed() {
                 supplier_id SERIAL PRIMARY KEY,
                 name VARCHAR(255) NOT NULL,
                 email VARCHAR(255),
+                password VARCHAR(255),
                 phone VARCHAR(50),
                 address TEXT,
                 created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
@@ -100,6 +101,7 @@ export async function runSeed() {
             );
 
             ALTER TABLE deliveryperson ADD COLUMN IF NOT EXISTS email VARCHAR(255);
+            ALTER TABLE deliveryperson ADD COLUMN IF NOT EXISTS password VARCHAR(255);
             ALTER TABLE deliveryperson ADD COLUMN IF NOT EXISTS vehicle_type VARCHAR(50) DEFAULT 'van';
             ALTER TABLE category ADD COLUMN IF NOT EXISTS image_url TEXT;
             ALTER TABLE product ADD COLUMN IF NOT EXISTS image_url TEXT;
@@ -229,13 +231,20 @@ export async function runSeed() {
         }
 
         // 5. Insert Delivery Persons
+        const deliveryHash = await bcrypt.hash("delivery123", 10);
         await client.query(`
-            INSERT INTO deliveryperson (name, phone, email, vehicle_type, status)
-            VALUES 
-                ('Alex Vance', '+1-555-0144', 'alex@fastdelivery.com', 'van', 'available'),
-                ('Sam Rivera', '+1-555-0188', 'sam@fastdelivery.com', 'scooter', 'busy')
+            INSERT INTO deliveryperson (name, phone, email, password, vehicle_type, status)
+            VALUES
+                ('Alex Vance', '+1-555-0144', 'alex@fastdelivery.com', $1, 'van', 'available'),
+                ('Sam Rivera', '+1-555-0188', 'sam@fastdelivery.com', $1, 'scooter', 'busy')
             ON CONFLICT DO NOTHING;
-        `);
+        `, [deliveryHash]);
+                await client.query(`
+                        UPDATE deliveryperson
+                        SET password = $1
+                        WHERE email IN ('alex@fastdelivery.com', 'sam@fastdelivery.com')
+                            AND (password IS NULL OR password = '')
+                `, [deliveryHash]);
 
         // 6. Insert Admin Account
         const adminHash = await bcrypt.hash("admin123", 10);

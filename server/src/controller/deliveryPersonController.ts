@@ -4,7 +4,8 @@ import {
     getAllDeliveryPersonService,
     getDeliveryPersonByIdService,
     updateDeliveryPersonService,
-    updateLocationService
+    updateLocationService,
+    loginDeliveryPersonService
 } from "../service/deliveryPersonService.js"
 import type {Request, Response} from "express";
 
@@ -64,11 +65,21 @@ const deleteDeliveryPersonController = async (req: Request, res: Response): Prom
     }
 }
 
+const loginDeliveryPersonController = async (req: Request, res: Response): Promise<void> => {
+    try {
+        const result = await loginDeliveryPersonService(req.body);
+        res.status(200).json({message: "Login successful.", result});
+    } catch (err) {
+        res.status(401).json({message: (err as Error).message});
+    }
+}
+
 export {
     getAllDeliveryPersonController,
     getDeliveryPersonByIdController,
     createDeliveryPersonController,
     updateDeliveryPersonController,
     updateLocationController,
-    deleteDeliveryPersonController
+    deleteDeliveryPersonController,
+    loginDeliveryPersonController
 }

@@ -1,8 +1,11 @@
 export type DeliveryStatus = "AVAILABLE | BUSY"
 
 export interface DeliveryPerson {
+    deliveryperson_id: number;
     name: string;
     phone: string;
+    email?: string;
+    password?: string;
     current_lat?: number;
     current_lon?: number;
     status: string;
@@ -15,6 +18,8 @@ export interface DeliveryPerson {
 export interface CreateDeliveryPersonDTO {
     name: string;
     phone: string;
+    email?: string;
+    password?: string;
 }
 
 export interface UpdateDeliveryPersonDTO {
