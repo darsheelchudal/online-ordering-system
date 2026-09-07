@@ -16,38 +16,48 @@ const createOrdersService = async (
         let total_price = 0;
         let itemsToInsert = [];
 
-        // Validate and calculate total
+        // Validate stock and calculate total
         for (const item of data.items) {
-            const product = await getProductById(item.product_id);
+            const productRes = await client.query(`SELECT * FROM product WHERE product_id = $1 FOR UPDATE`, [item.product_id]);
+            const product = productRes.rows[0];
+
             if (!product) {
-                throw new Error(`Product with ${item.product_id} Not Found. `);
+                throw new Error(`Product with ID ${item.product_id} not found.`);
             }
 
-            const itemTotal = product.price * item.quantity;
+            const currentStock = Number(product.stockquantity ?? product.stockQuantity ?? 0);
+            if (currentStock < item.quantity) {
+                throw new Error(`Insufficient stock for "${product.name}". Available: ${currentStock}, requested: ${item.quantity}.`);
+            }
+
+            const itemTotal = Number(product.price) * item.quantity;
             total_price += itemTotal;
 
             itemsToInsert.push({
                 product_id: item.product_id,
                 quantity: item.quantity,
-                price: product.price,
+                price: Number(product.price),
             });
         }
 
-
-        // Create an Order
+        // Create Order
         const orders = await createOrders(client, {
             customer_id: customer_id,
             total_amount: total_price,
-            payment_type: data.payment_type,
-            payment_status: data.payment_status,
+            payment_type: data.payment_type || "cash_on_delivery",
+            payment_status: data.payment_status || "pending",
             delivery_address: data.delivery_address,
             delivery_lat: data.delivery_lat,
             delivery_lon: data.delivery_lon
         });
 
-        // Create an OrderItem
+        // Create OrderItems & Decrement Stock
         for (const item of itemsToInsert) {
             await createOrderItem(client, orders.order_id, item.product_id, item.quantity, item.price);
+            await client.query(
+                `UPDATE product SET stockquantity = stockquantity - $1 WHERE product_id = $2`,
+                [item.quantity, item.product_id]
+            );
         }
 
         await client.query(`COMMIT`);

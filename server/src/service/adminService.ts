@@ -2,7 +2,7 @@ import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import dotenv from "dotenv";
 
-import {createAdmin, getAdminByEmail} from "../repository/adminRepository.js";
+import {createAdmin, getAdminByEmail, getDashboardMetrics} from "../repository/adminRepository.js";
 import type {Admin, CreateAdminDTO, LoginAdminDTO} from "../types/admin.types.js";
 
 const SALT_ROUNDS = 10;
@@ -99,4 +99,8 @@ const googleLoginAdminService = async (data: { email: string; name?: string }) =
     }
 }
 
-export {createAdminService, loginAdminService, googleLoginAdminService}
+const getDashboardMetricsService = async () => {
+    return await getDashboardMetrics();
+};
+
+export {createAdminService, loginAdminService, googleLoginAdminService, getDashboardMetricsService};

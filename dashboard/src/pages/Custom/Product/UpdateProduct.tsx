@@ -5,7 +5,7 @@ import {ProductType} from "../../../types/product.ts";
 import {CategoryType} from "../../../types/category.ts";
 import {SupplierType} from "../../../types/supplier.ts";
 import {toast} from "react-hot-toast";
-import {BACKEND_API_URL} from "../../../config/config.ts";
+import {getDashboardAssetUrl} from "../../../utils/asset.ts";
 
 const UpdateProduct = () => {
     const params = useParams();
@@ -29,7 +29,7 @@ const UpdateProduct = () => {
                 setProduct(data);
 
                 if (data.image_url) {
-                    setPreviewImage(`${BACKEND_API_URL}${data.image_url}`);
+                    setPreviewImage(getDashboardAssetUrl(data.image_url));
                 }
             })
             .catch((err) => console.log((err as Error).message));

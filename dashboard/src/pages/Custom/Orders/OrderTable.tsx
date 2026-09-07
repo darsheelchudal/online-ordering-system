@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { OrderType, DeliveryPersonType } from "../../../types/orders.ts";
 import { toast } from "react-hot-toast";
 import { BACKEND_API_URL } from "../../../config/config.ts";
+import { getDashboardAssetUrl } from "../../../utils/asset.ts";
 import { FaUserShield, FaChevronDown, FaChevronUp } from "react-icons/fa";
 import { MdOutlineLocalShipping } from "react-icons/md";
 
@@ -349,9 +350,12 @@ const OrderTable = () => {
                                                                     <div key={index} className="flex items-center gap-3 p-3 bg-white dark:bg-gray-800 border border-gray-150 rounded-xl">
                                                                         {item.image_url ? (
                                                                             <img 
-                                                                                src={`${BACKEND_API_URL}${item.image_url}`} 
+                                                                                src={getDashboardAssetUrl(item.image_url)} 
                                                                                 alt={item.product_name} 
-                                                                                className="w-12 h-12 rounded-lg object-cover" 
+                                                                                className="w-12 h-12 rounded-lg object-cover border border-gray-200" 
+                                                                                onError={(e) => {
+                                                                                    (e.target as HTMLImageElement).src = "https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=200&auto=format&fit=crop";
+                                                                                }}
                                                                             />
                                                                         ) : (
                                                                             <div className="w-12 h-12 bg-gray-100 rounded-lg flex items-center justify-center text-gray-400 text-xs">

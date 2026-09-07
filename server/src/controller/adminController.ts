@@ -1,4 +1,5 @@
-import {createAdminService, loginAdminService, googleLoginAdminService} from "../service/adminService.js";
+import {createAdminService, loginAdminService, googleLoginAdminService, getDashboardMetricsService} from "../service/adminService.js";
+import { runSeed } from "../db/seed.js";
 import type {Request, Response} from "express";
 
 const createAdminController = async (req: Request, res: Response): Promise<void> => {
@@ -28,4 +29,22 @@ const googleLoginAdminController = async (req: Request, res: Response): Promise<
     }
 }
 
-export {createAdminController, loginAdminController, googleLoginAdminController}
+const getDashboardMetricsController = async (req: Request, res: Response): Promise<void> => {
+    try {
+        const data = await getDashboardMetricsService();
+        res.status(200).json(data);
+    } catch (err) {
+        res.status(500).json({message: (err as Error).message});
+    }
+};
+
+const seedDatabaseController = async (req: Request, res: Response): Promise<void> => {
+    try {
+        const result = await runSeed();
+        res.status(200).json(result);
+    } catch (err) {
+        res.status(500).json({message: (err as Error).message});
+    }
+};
+
+export {createAdminController, loginAdminController, googleLoginAdminController, getDashboardMetricsController, seedDatabaseController}

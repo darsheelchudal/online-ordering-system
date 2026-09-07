@@ -6,7 +6,7 @@ import {toast} from "react-hot-toast";
 import {CiWarning} from "react-icons/ci";
 import {CategoryType} from "../../../types/category.ts";
 import {FaEdit} from "react-icons/fa";
-import {BACKEND_API_URL} from "../../../config/config.ts";
+import {getDashboardAssetUrl} from "../../../utils/asset.ts";
 
 const ProductTable = () => {
     const [categories, setCategories] = useState<CategoryType[]>([]);
@@ -175,7 +175,18 @@ const ProductTable = () => {
                                         {category.description}
                                     </td>
                                     <td className="px-6 py-4 font-semibold text-heading">
-                                        <img src={`${BACKEND_API_URL}${category.image_url}`} className="h-30 w-30"/>
+                                        {category.image_url ? (
+                                            <img
+                                                src={getDashboardAssetUrl(category.image_url)}
+                                                alt={category.name}
+                                                className="h-16 w-16 rounded-lg object-cover border border-gray-200 shadow-xs"
+                                                onError={(e) => {
+                                                    (e.target as HTMLImageElement).src = "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=200&auto=format&fit=crop";
+                                                }}
+                                            />
+                                        ) : (
+                                            <span className="text-xs text-gray-400 italic">No image</span>
+                                        )}
                                     </td>
                                     <td className="px-6 py-4 font-semibold">
                                         {new Date(category.created_at).toLocaleDateString()}

@@ -7,7 +7,7 @@ import Button from "../../../components/ui/button/Button.tsx";
 import {Link} from "react-router";
 import {toast} from "react-hot-toast";
 import {CiWarning} from "react-icons/ci";
-import {BACKEND_API_URL} from "../../../config/config.ts";
+import {getDashboardAssetUrl} from "../../../utils/asset.ts";
 
 const ProductTable = () => {
     const [products, setProducts] = useState<ProductType[]>([]);
@@ -218,7 +218,18 @@ const ProductTable = () => {
                                         {product.price}
                                     </td>
                                     <td className="px-6 py-4 font-semibold text-heading">
-                                        <img src={`${BACKEND_API_URL}${product.image_url}`} className={`h-30 w-30`}/>
+                                        {product.image_url ? (
+                                            <img
+                                                src={getDashboardAssetUrl(product.image_url)}
+                                                alt={product.name}
+                                                className="h-16 w-16 rounded-lg object-cover border border-gray-200 shadow-xs"
+                                                onError={(e) => {
+                                                    (e.target as HTMLImageElement).src = "https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=200&auto=format&fit=crop";
+                                                }}
+                                            />
+                                        ) : (
+                                            <span className="text-xs text-gray-400 italic">No image</span>
+                                        )}
                                     </td>
                                     <td className="px-6 py-4 font-semibold">
                                         {product.stockquantity}
