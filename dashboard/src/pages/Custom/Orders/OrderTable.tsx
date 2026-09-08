@@ -4,41 +4,33 @@ import { toast } from "react-hot-toast";
 import { BACKEND_API_URL } from "../../../config/config.ts";
 import { getDashboardAssetUrl } from "../../../utils/asset.ts";
 import { FaUserShield, FaChevronDown, FaChevronUp } from "react-icons/fa";
-import { MdOutlineLocalShipping } from "react-icons/md";
+import { MdDelete, MdOutlineLocalShipping } from "react-icons/md";
+import AssignmentMap from "../../../components/common/AssignmentMap.tsx";
 
 const OrderTable = () => {
     const [orders, setOrders] = useState<OrderType[]>([]);
     const [deliveryPeople, setDeliveryPeople] = useState<DeliveryPersonType[]>([]);
     const [loading, setLoading] = useState(true);
+    const [candidatesLoading, setCandidatesLoading] = useState(false);
     const [assignModalOpen, setAssignModalOpen] = useState(false);
     const [selectedOrder, setSelectedOrder] = useState<OrderType | null>(null);
     const [selectedDeliveryPersonId, setSelectedDeliveryPersonId] = useState<number | "">("");
     const [expandedOrderIds, setExpandedOrderIds] = useState<Set<number>>(new Set());
     const [actionLoading, setActionLoading] = useState(false);
+    const [deleteLoading, setDeleteLoading] = useState<number | null>(null);
+    const [liveOrder, setLiveOrder] = useState<OrderType | null>(null);
 
     useEffect(() => {
         const token = localStorage.getItem("token");
-        
-        // Fetch orders and delivery persons
-        Promise.all([
-            fetch(`${BACKEND_API_URL}/api/orders`, {
+        const loadOrders = () => fetch(`${BACKEND_API_URL}/api/orders`, {
                 headers: {
                     "Authorization": `Bearer ${token}`
                 }
             }).then(res => {
                 if (!res.ok) throw new Error("Failed to fetch orders");
                 return res.json();
-            }),
-            fetch(`${BACKEND_API_URL}/api/deliveryPerson`, {
-                headers: {
-                    "Authorization": `Bearer ${token}`
-                }
-            }).then(res => {
-                if (!res.ok) throw new Error("Failed to fetch delivery personnel");
-                return res.json();
             })
-        ])
-        .then(([ordersData, deliveryPeopleData]) => {
+        .then((ordersData: OrderType[]) => {
             const parsedOrders = (ordersData as OrderType[]).map(order => ({
                 ...order,
                 total_amount: Number(order.total_amount) || 0,
@@ -48,7 +40,6 @@ const OrderTable = () => {
                 }))
             }));
             setOrders(parsedOrders);
-            setDeliveryPeople(deliveryPeopleData);
             setLoading(false);
         })
         .catch(err => {
@@ -56,6 +47,9 @@ const OrderTable = () => {
             toast.error(err.message || "An error occurred while loading data");
             setLoading(false);
         });
+        loadOrders();
+        const interval = window.setInterval(loadOrders, 15000);
+        return () => window.clearInterval(interval);
     }, []);
 
     const toggleRow = (orderId: number) => {
@@ -70,12 +64,60 @@ const OrderTable = () => {
         });
     };
 
-    const handleAssignClick = (order: OrderType) => {
-        const dpId = order.deliveryPerson_id ?? (order as any).deliveryperson_id ?? "";
+    const handleAssignClick = async (order: OrderType) => {
+        const dpId = order.deliveryperson_id ?? "";
         setSelectedOrder(order);
         setSelectedDeliveryPersonId(dpId);
+        setCandidatesLoading(true);
         setAssignModalOpen(true);
+        try {
+            const response = await fetch(`${BACKEND_API_URL}/api/orders/${order.order_id}/delivery-persons`, {
+                headers: {Authorization: `Bearer ${localStorage.getItem("token")}`}
+            });
+            const result = await response.json() as DeliveryPersonType[] | {message?: string};
+            if (!response.ok) throw new Error("message" in result ? result.message || "Failed to load delivery people" : "Failed to load delivery people");
+            const candidates = result as DeliveryPersonType[];
+            setDeliveryPeople(candidates);
+            if (dpId === "" && candidates[0]) setSelectedDeliveryPersonId(candidates[0].deliveryperson_id);
+        } catch (error) {
+            toast.error((error as Error).message);
+            setDeliveryPeople([]);
+        } finally {
+            setCandidatesLoading(false);
+        }
     };
+
+    useEffect(() => {
+        if (!assignModalOpen || !selectedOrder) return;
+        const refreshCandidates = async () => {
+            const response = await fetch(`${BACKEND_API_URL}/api/orders/${selectedOrder.order_id}/delivery-persons`, {
+                headers: {Authorization: `Bearer ${localStorage.getItem("token")}`}
+            });
+            if (response.ok) {
+                const candidates = await response.json() as DeliveryPersonType[];
+                setDeliveryPeople(candidates);
+                setSelectedDeliveryPersonId((current) => candidates.some((candidate) => candidate.deliveryperson_id === current)
+                    ? current
+                    : candidates[0]?.deliveryperson_id ?? "");
+            }
+        };
+        const interval = window.setInterval(() => void refreshCandidates(), 2000);
+        return () => window.clearInterval(interval);
+    }, [assignModalOpen, selectedOrder]);
+
+    useEffect(() => {
+        if (!liveOrder) return;
+        const refreshLiveOrder = async () => {
+            const response = await fetch(`${BACKEND_API_URL}/api/orders`, {
+                headers: {Authorization: `Bearer ${localStorage.getItem("token")}`}
+            });
+            if (!response.ok) return;
+            const currentOrder = (await response.json() as OrderType[]).find((order) => order.order_id === liveOrder.order_id);
+            if (currentOrder) setLiveOrder(currentOrder);
+        };
+        const interval = window.setInterval(() => void refreshLiveOrder(), 3000);
+        return () => window.clearInterval(interval);
+    }, [liveOrder]);
 
     const handleAssignSubmit = async () => {
         if (!selectedOrder || selectedDeliveryPersonId === "") {
@@ -104,10 +146,7 @@ const OrderTable = () => {
                 toast.success("Delivery person assigned successfully");
                 
                 // Find name and phone of selected delivery person
-                const selectedDp = deliveryPeople.find(dp => {
-                    const id = dp.deliveryperson_id ?? dp.current_lat; // or key name
-                    return Number(id) === Number(selectedDeliveryPersonId) || Number((dp as any).deliveryPerson_id) === Number(selectedDeliveryPersonId);
-                });
+                const selectedDp = deliveryPeople.find(dp => dp.deliveryperson_id === Number(selectedDeliveryPersonId));
 
                 const dpName = selectedDp ? selectedDp.name : "Assigned";
                 const dpPhone = selectedDp ? selectedDp.phone : "";
@@ -116,7 +155,7 @@ const OrderTable = () => {
                     order.order_id === selectedOrder.order_id 
                         ? { 
                             ...order, 
-                            deliveryPerson_id: Number(selectedDeliveryPersonId),
+                            deliveryperson_id: Number(selectedDeliveryPersonId),
                             status: "assigned",
                             delivery_person_name: dpName,
                             delivery_person_phone: dpPhone
@@ -137,6 +176,32 @@ const OrderTable = () => {
         }
     };
 
+    const handleDeleteOrder = async (order: OrderType) => {
+        if (!window.confirm(`Delete order #${order.order_id}? This cannot be undone.`)) return;
+
+        setDeleteLoading(order.order_id);
+        try {
+            const response = await fetch(`${BACKEND_API_URL}/api/orders/${order.order_id}`, {
+                method: "DELETE",
+                headers: {Authorization: `Bearer ${localStorage.getItem("token")}`},
+            });
+            const result = await response.json() as {message?: string};
+            if (!response.ok) throw new Error(result.message || "Failed to delete order");
+
+            setOrders((current) => current.filter((currentOrder) => currentOrder.order_id !== order.order_id));
+            setExpandedOrderIds((current) => {
+                const next = new Set(current);
+                next.delete(order.order_id);
+                return next;
+            });
+            toast.success("Order deleted successfully.");
+        } catch (error) {
+            toast.error((error as Error).message);
+        } finally {
+            setDeleteLoading(null);
+        }
+    };
+
     if (loading) {
         return (
             <div className="p-10 text-center">
@@ -148,6 +213,17 @@ const OrderTable = () => {
 
     return (
         <div className="space-y-6">
+            {liveOrder && liveOrder.delivery_lat != null && liveOrder.delivery_lon != null && liveOrder.deliveryperson_current_lat != null && liveOrder.deliveryperson_current_lon != null && (
+                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
+                    <div className="w-full max-w-3xl rounded-2xl bg-white p-6 shadow-xl dark:bg-gray-800">
+                        <div className="mb-4 flex items-center justify-between">
+                            <h3 className="text-lg font-bold text-gray-900 dark:text-white">Live rider location · Order #{liveOrder.order_id}</h3>
+                            <button type="button" onClick={() => setLiveOrder(null)} className="text-xl text-gray-500" aria-label="Close live location">✕</button>
+                        </div>
+                        <AssignmentMap customer={[Number(liveOrder.delivery_lat), Number(liveOrder.delivery_lon)]} customerName={liveOrder.customer_name || `Customer #${liveOrder.customer_id}`} riders={[{deliveryperson_id: liveOrder.deliveryperson_id || 0, name: liveOrder.delivery_person_name || "Delivery person", phone: liveOrder.delivery_person_phone || "", email: "", status: "accepted", current_lat: Number(liveOrder.deliveryperson_current_lat), current_lon: Number(liveOrder.deliveryperson_current_lon), distance_km: undefined}]}/>
+                    </div>
+                </div>
+            )}
             {assignModalOpen && selectedOrder && (
                 <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs">
                     <div className="relative w-full max-w-md p-4">
@@ -170,25 +246,39 @@ const OrderTable = () => {
                                 Order #{selectedOrder.order_id} - Total Amount: Rs. {selectedOrder.total_amount.toFixed(2)}
                             </p>
 
+                            {selectedOrder.delivery_lat != null && selectedOrder.delivery_lon != null && !candidatesLoading && (
+                                <div className="mb-6">
+                                    <AssignmentMap customer={[Number(selectedOrder.delivery_lat), Number(selectedOrder.delivery_lon)]} customerName={selectedOrder.customer_name || `Customer #${selectedOrder.customer_id}`} riders={deliveryPeople}/>
+                                    <div className="mt-3 space-y-1 text-xs text-gray-600 dark:text-gray-300">
+                                        {deliveryPeople.map((dp, index) => <p key={dp.deliveryperson_id}><span className="font-semibold">{index + 1}. {dp.name}</span> · {dp.distance_km == null ? "Location unavailable" : `${Number(dp.distance_km).toFixed(2)} km away · approx. ${dp.eta_minutes ?? Math.max(1, Math.ceil(Number(dp.distance_km) / 25 * 60))} min`}</p>)}
+                                    </div>
+                                </div>
+                            )}
+
                             <div className="mb-6">
                                 <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
                                     Select Delivery Personnel
                                 </label>
-                                <select
+                                {candidatesLoading ? <p className="text-sm text-gray-500">Finding available delivery persons...</p> : <select
                                     value={selectedDeliveryPersonId}
                                     onChange={(e) => setSelectedDeliveryPersonId(e.target.value ? Number(e.target.value) : "")}
                                     className="w-full rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-800 dark:text-white px-3 py-2 text-sm outline-hidden focus:ring-2 focus:ring-teal-500"
                                 >
                                     <option value="">-- Select --</option>
                                     {deliveryPeople.map((dp) => {
-                                        const dpId = dp.deliveryperson_id ?? (dp as any).deliveryPerson_id;
+                                        const dpId = dp.deliveryperson_id;
                                         return (
-                                            <option key={dpId} value={dpId}>
-                                                {dp.name} ({dp.phone}) - {dp.status}
+                                            <option key={dpId} value={dpId} disabled={dp.distance_km == null}>
+                                                {dp.name} ({dp.phone}) - {dp.distance_km == null ? "Location unavailable" : `${Number(dp.distance_km).toFixed(1)} km`}
                                             </option>
                                         );
                                     })}
-                                </select>
+                                </select>}
+                                {!candidatesLoading && deliveryPeople.some((dp) => dp.distance_km == null) && (
+                                    <p className="mt-2 text-xs text-amber-600">
+                                        Riders without GPS coordinates cannot be assigned. They must open the delivery dashboard and allow location access first.
+                                    </p>
+                                )}
                             </div>
 
                             <div className="flex justify-end gap-3">
@@ -245,7 +335,7 @@ const OrderTable = () => {
                         ) : (
                             orders.map((order) => {
                                 const isExpanded = expandedOrderIds.has(order.order_id);
-                                const hasDp = order.deliveryPerson_id !== null && order.deliveryPerson_id !== undefined;
+                                const hasDp = order.deliveryperson_id !== null && order.deliveryperson_id !== undefined;
 
                                 return (
                                     <>
@@ -302,12 +392,22 @@ const OrderTable = () => {
                                                     >
                                                         {hasDp ? "Reassign" : "Assign DP"}
                                                     </button>
+                                                    {order.status.toLowerCase() === "accepted" && hasDp && order.deliveryperson_current_lat != null && order.deliveryperson_current_lon != null && <button type="button" onClick={() => setLiveOrder(order)} className="text-xs font-semibold text-teal-700 hover:underline">Show live location</button>}
                                                     <button
                                                         onClick={() => toggleRow(order.order_id)}
                                                         className="p-1.5 rounded-lg text-gray-500 hover:bg-gray-100 hover:text-gray-700 transition"
                                                         title="View Items"
                                                     >
                                                         {isExpanded ? <FaChevronUp /> : <FaChevronDown />}
+                                                    </button>
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => void handleDeleteOrder(order)}
+                                                        disabled={deleteLoading === order.order_id}
+                                                        title="Delete order"
+                                                        className="text-red-600 hover:text-red-800 disabled:opacity-50"
+                                                    >
+                                                        <MdDelete size={20}/>
                                                     </button>
                                                 </div>
                                             </td>

@@ -9,7 +9,6 @@ import {
     ListIcon,
 } from "../icons";
 import {useSidebar} from "../context/SidebarContext";
-import SidebarWidget from "./SidebarWidget";
 
 type NavItem = {
     name: string;
@@ -43,6 +42,11 @@ const navItems: NavItem[] = [
         icon: <ListIcon/>,
         name: "Orders",
         path: "/orders"
+    },
+    {
+        icon: <ListIcon/>,
+        name: "Delivery Persons",
+        path: "/delivery-persons"
     },
 ];
 
@@ -309,7 +313,6 @@ const AppSidebar: React.FC = () => {
                         
                     </div>
                 </nav>
-                {isExpanded || isHovered || isMobileOpen ? <SidebarWidget/> : null}
             </div>
         </aside>
     );

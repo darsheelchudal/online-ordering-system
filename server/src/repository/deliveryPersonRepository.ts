@@ -8,25 +8,36 @@ import type {
 
 
 const getAllDeliveryPerson = async (): Promise<DeliveryPerson[]> => {
-    const result = await pool.query("SELECT * FROM deliveryPerson ORDER BY deliveryPerson_id");
+    const result = await pool.query(`SELECT deliveryperson_id, name, phone, email, vehicle_type,
+                                            current_lat, current_lon, status, payment_due,
+                                            total_earned, created_at, updated_at
+                                     FROM deliveryPerson ORDER BY deliveryPerson_id`);
     return result.rows;
 }
 
 const getDeliveryPersonById = async (id: number): Promise<DeliveryPerson | null> => {
-    const result = await pool.query(`SELECT *
+    const result = await pool.query(`SELECT deliveryperson_id, name, phone, email, vehicle_type,
+                                            current_lat, current_lon, status, payment_due,
+                                            total_earned, created_at, updated_at
                                      FROM deliveryPerson
                                      WHERE deliveryPerson_id = $1`, [id])
     return result.rows[0] || null;
 }
 
-    const getDeliveryPersonByEmail = async (email: string): Promise<DeliveryPerson | null> => {
-        const result = await pool.query(`SELECT * FROM deliveryPerson WHERE email = $1`, [email]);
+    const getDeliveryPersonByEmail = async (email: string): Promise<(DeliveryPerson & {password?: string}) | null> => {
+        const result = await pool.query(`SELECT deliveryperson_id, name, phone, email, password, vehicle_type,
+                                                current_lat, current_lon, status, payment_due,
+                                                total_earned, created_at, updated_at
+                                         FROM deliveryPerson WHERE email = $1`, [email]);
         return result.rows[0] || null;
     }
 
 const createDeliveryPerson = async (data: CreateDeliveryPersonDTO): Promise<DeliveryPerson> => {
-    const result = await pool.query(`INSERT INTO deliveryPerson(name, phone, email, password)
-                                     VALUES ($1, $2, $3, $4) RETURNING *`, [data.name, data.phone, data.email, data.password])
+    const result = await pool.query(`INSERT INTO deliveryPerson(name, phone, email, password, vehicle_type)
+                                     VALUES ($1, $2, $3, $4, $5)
+                                     RETURNING deliveryperson_id, name, phone, email, vehicle_type,
+                                               current_lat, current_lon, status, payment_due,
+                                               total_earned, created_at, updated_at`, [data.name, data.phone, data.email, data.password, data.vehicle_type ?? ""])
     return result.rows[0];
 }
 
@@ -34,9 +45,14 @@ const updateDeliveryPerson = async (id: number, data: UpdateDeliveryPersonDTO): 
     const result = await pool.query(`UPDATE deliveryPerson
                                      SET name=$1,
                                          phone=$2,
-                                         status=$3,
+                                         email=$3,
+                                         vehicle_type=$4,
+                                         status=$5,
                                          updated_at= CURRENT_TIMESTAMP
-                                     WHERE deliveryPerson_id = $4 RETURNING *`, [data.name, data.phone, data.status, id]);
+                                     WHERE deliveryPerson_id = $6 RETURNING deliveryperson_id, name, phone, email, vehicle_type,
+                                                                            current_lat, current_lon, status, payment_due,
+                                                                            total_earned, created_at, updated_at`,
+        [data.name, data.phone, data.email, data.vehicle_type, data.status, id]);
     return result.rows[0] || null;
 
 }
@@ -46,7 +62,9 @@ const updateLocation = async (id: number, lat: number, lon: number): Promise<Del
                                      SET current_lat=$1,
                                          current_lon=$2,
                                          updated_at= CURRENT_TIMESTAMP
-                                     WHERE deliveryPerson_id = $3 RETURNING *`, [lat, lon, id])
+                                     WHERE deliveryPerson_id = $3 RETURNING deliveryperson_id, name, phone, email, vehicle_type,
+                                                                            current_lat, current_lon, status, payment_due,
+                                                                            total_earned, created_at, updated_at`, [lat, lon, id])
     return result.rows[0] || null;
 
 }
@@ -54,7 +72,10 @@ const updateLocation = async (id: number, lat: number, lon: number): Promise<Del
 const deleteDeliveryPerson = async (id: number): Promise<DeliveryPerson | null> => {
     const result = await pool.query(`DELETE
                                      FROM deliveryPerson
-                                     WHERE deliveryPerson_id = $1 RETURNING *`, [id])
+                                     WHERE deliveryPerson_id = $1
+                                     RETURNING deliveryperson_id, name, phone, email, vehicle_type,
+                                               current_lat, current_lon, status, payment_due,
+                                               total_earned, created_at, updated_at`, [id])
     return result.rows[0] || null;
 }
 

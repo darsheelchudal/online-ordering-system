@@ -103,8 +103,11 @@ export async function runSeed() {
             ALTER TABLE deliveryperson ADD COLUMN IF NOT EXISTS email VARCHAR(255);
             ALTER TABLE deliveryperson ADD COLUMN IF NOT EXISTS password VARCHAR(255);
             ALTER TABLE deliveryperson ADD COLUMN IF NOT EXISTS vehicle_type VARCHAR(50) DEFAULT 'van';
+            ALTER TABLE deliveryperson ADD COLUMN IF NOT EXISTS current_lat NUMERIC(10,6);
+            ALTER TABLE deliveryperson ADD COLUMN IF NOT EXISTS current_lon NUMERIC(10,6);
             ALTER TABLE category ADD COLUMN IF NOT EXISTS image_url TEXT;
             ALTER TABLE product ADD COLUMN IF NOT EXISTS image_url TEXT;
+            ALTER TABLE orderitem ADD COLUMN IF NOT EXISTS total_price NUMERIC(10,2);
         `);
 
         // 2. Insert Suppliers
@@ -116,8 +119,6 @@ export async function runSeed() {
             ON CONFLICT DO NOTHING
             RETURNING supplier_id;
         `);
-
-        let supplierId = supplierRes.rows[0]?.supplier_id || 1;
 
         // 3. Insert Product Categories
         await client.query(`
@@ -131,106 +132,7 @@ export async function runSeed() {
             ON CONFLICT DO NOTHING;
         `);
 
-        const catRows = (await client.query("SELECT category_id, name FROM category")).rows;
-        const catMap = catRows.reduce((acc: any, c: any) => {
-            acc[c.name] = c.category_id;
-            return acc;
-        }, {});
-
-        // 4. Insert General Products with Stock Quantities
-        const sampleProducts = [
-            {
-                name: "Wireless ANC Headphones",
-                price: 12999,
-                stockquantity: 20,
-                description: "Active noise cancellation, 40-hour battery life, spatial audio processing, and plush memory foam earcups.",
-                category_name: "Electronics & Gadgets",
-                image_url: "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=600&auto=format&fit=crop"
-            },
-            {
-                name: "Smartwatch Ultra Edition",
-                price: 18499,
-                stockquantity: 15,
-                description: "Titanium case, dual-frequency GPS, heart rate monitor, 100m water resistance, and AMOLED touchscreen.",
-                category_name: "Electronics & Gadgets",
-                image_url: "https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=600&auto=format&fit=crop"
-            },
-            {
-                name: "Ergonomic Mechanical Keyboard",
-                price: 6499,
-                stockquantity: 3, // Low stock demo!
-                description: "Hot-swappable mechanical switches, RGB per-key backlighting, aluminum top plate, and Bluetooth 5.2 connectivity.",
-                category_name: "Electronics & Gadgets",
-                image_url: "https://images.unsplash.com/photo-1587829741301-dc798b83add3?w=600&auto=format&fit=crop"
-            },
-            {
-                name: "Minimalist Leather Backpack",
-                price: 4299,
-                stockquantity: 25,
-                description: "Full-grain Italian leather, padded 15-inch laptop compartment, weather-resistant zips, and hidden anti-theft pocket.",
-                category_name: "Fashion & Apparel",
-                image_url: "https://images.unsplash.com/photo-1553062407-98eeb64c6a62?w=600&auto=format&fit=crop"
-            },
-            {
-                name: "Ultra-Light Running Sneakers",
-                price: 7999,
-                stockquantity: 12,
-                description: "Breathable knit upper, responsive carbon plate midsole, and high-traction rubber outsole for endurance runners.",
-                category_name: "Fashion & Apparel",
-                image_url: "https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=600&auto=format&fit=crop"
-            },
-            {
-                name: "Smart Ambient LED Desk Lamp",
-                price: 3199,
-                stockquantity: 18,
-                description: "Adjustable color temperature, wireless phone charging pad, touch dimmer, and smart app scheduling.",
-                category_name: "Home & Living",
-                image_url: "https://images.unsplash.com/photo-1507473885765-e6ed057f782c?w=600&auto=format&fit=crop"
-            },
-            {
-                name: "Organic Botanical Skincare Trio",
-                price: 2899,
-                stockquantity: 30,
-                description: "Gentle hydrating cleanser, hyaluronic serum, and botanical night repair cream crafted with natural ingredients.",
-                category_name: "Beauty & Personal Care",
-                image_url: "https://images.unsplash.com/photo-1556228720-195a672e8a03?w=600&auto=format&fit=crop"
-            },
-            {
-                name: "Wireless Fast Charging Pad",
-                price: 1999,
-                stockquantity: 4, // Low stock demo!
-                description: "15W Qi-certified fast charging station for smartphones, earbuds, and wearables with temperature control.",
-                category_name: "Electronics & Gadgets",
-                image_url: "https://images.unsplash.com/photo-1622445268465-843d63587319?w=600&auto=format&fit=crop"
-            },
-            {
-                name: "Insulated Stainless Steel Tumbler",
-                price: 1499,
-                stockquantity: 45,
-                description: "Double-wall vacuum insulation keeps beverages cold for 24 hours or hot for 12 hours. BPA-free leakproof lid.",
-                category_name: "Sports & Fitness",
-                image_url: "https://images.unsplash.com/photo-1517256064527-09c73fc73e38?w=600&auto=format&fit=crop"
-            },
-            {
-                name: "True Wireless Earbuds Pro",
-                price: 4499,
-                stockquantity: 2, // Low stock demo!
-                description: "Hi-Fi audio drivers, IPX7 waterproof rating, low latency gaming mode, and 30-hour total playback with charging case.",
-                category_name: "Electronics & Gadgets",
-                image_url: "https://images.unsplash.com/photo-1590658268037-6bf12165a8df?w=600&auto=format&fit=crop"
-            }
-        ];
-
-        for (const p of sampleProducts) {
-            const catId = catMap[p.category_name] || catRows[0]?.category_id || 1;
-            await client.query(`
-                INSERT INTO product (name, price, stockquantity, description, category_id, supplier_id, image_url)
-                VALUES ($1, $2, $3, $4, $5, $6, $7)
-                ON CONFLICT DO NOTHING;
-            `, [p.name, p.price, p.stockquantity, p.description, catId, supplierId, p.image_url]);
-        }
-
-        // 5. Insert Delivery Persons
+        // 4. Insert Delivery Persons
         const deliveryHash = await bcrypt.hash("delivery123", 10);
         await client.query(`
             INSERT INTO deliveryperson (name, phone, email, password, vehicle_type, status)

@@ -3,8 +3,7 @@ import CategoryList from "./pages/CategoryList";
 import ProductList from "./pages/ProductList";
 import CartDrawer from "./components/CartDrawer";
 import { getCategories } from "./services/categoryService";
-import { createOrder } from "./services/orderService";
-import { getCustomerOrders } from "./services/orderService";
+import { cancelCustomerOrder, createOrder, getCustomerOrders } from "./services/orderService";
 import { getProducts } from "./services/productService";
 import { useCart } from "./context/CartContext";
 import { useCustomerSession } from "./hooks/useCustomerSession";
@@ -61,6 +60,7 @@ function App() {
   const [customerOrders, setCustomerOrders] = useState<CustomerOrder[]>([]);
   const [ordersLoading, setOrdersLoading] = useState(false);
   const [ordersError, setOrdersError] = useState<string | null>(null);
+  const [notificationsOpen, setNotificationsOpen] = useState(false);
 
   // Cart Drawer State
   const [isCartOpen, setIsCartOpen] = useState(false);
@@ -70,6 +70,7 @@ function App() {
   const [orderLoading, setOrderLoading] = useState(false);
   const [orderError, setOrderError] = useState<string | null>(null);
   const [orderSuccess, setOrderSuccess] = useState<string | null>(null);
+  const acceptedOrders = customerOrders.filter((order) => order.status.toLowerCase() === "accepted" && order.delivery_person_name);
 
   const fetchCatalogData = async () => {
     try {
@@ -97,10 +98,13 @@ function App() {
 
     setOrdersLoading(true);
     setOrdersError(null);
-    getCustomerOrders(authToken)
+    const loadOrders = () => getCustomerOrders(authToken)
       .then(setCustomerOrders)
       .catch((error) => setOrdersError((error as Error).message))
       .finally(() => setOrdersLoading(false));
+    void loadOrders();
+    const interval = window.setInterval(() => void loadOrders(), 15000);
+    return () => window.clearInterval(interval);
   }, [authToken]);
 
   const categoryNameById = useMemo(() => {
@@ -159,6 +163,10 @@ function App() {
   const decreaseItem = (productId: number) => {
     const currentQuantity = cart[productId] ?? 0;
     updateCartQuantity(productId, currentQuantity - 1);
+  };
+
+  const removeItem = (productId: number) => {
+    updateCartQuantity(productId, 0);
   };
 
   // Real-time client side validation check
@@ -250,7 +258,6 @@ function App() {
             quantity: item.quantity,
           })),
           payment_type: deliveryForm.payment_type,
-          payment_status: deliveryForm.payment_status,
           delivery_address: deliveryForm.delivery_address,
           delivery_lat: deliveryForm.delivery_lat,
           delivery_lon: deliveryForm.delivery_lon,
@@ -269,6 +276,14 @@ function App() {
     } finally {
       setOrderLoading(false);
     }
+  };
+
+  const handleCancelOrder = async (orderId: number) => {
+    if (!authToken) return;
+    const response = await cancelCustomerOrder(orderId, authToken);
+    setCustomerOrders((orders) => orders.map((order) =>
+      order.order_id === orderId ? {...order, status: response.data.status} : order
+    ));
   };
 
   return (
@@ -340,6 +355,33 @@ function App() {
                 >
                   Customer Login
                 </button>
+              )}
+
+              {authCustomer && (
+                <button
+                  type="button"
+                  onClick={() => document.getElementById("customer-orders")?.scrollIntoView({ behavior: "smooth" })}
+                  className="flex items-center gap-2 rounded-2xl border border-slate-200 bg-white px-4 py-2 text-xs font-bold text-slate-700 shadow-xs transition hover:border-teal-200 hover:bg-teal-50 hover:text-teal-800"
+                >
+                  <span>📦</span>
+                  <span className="hidden sm:inline">Orders</span>
+                  <span className="flex h-5 w-5 items-center justify-center rounded-full bg-slate-100 text-[11px] font-extrabold text-slate-700">
+                    {customerOrders.length}
+                  </span>
+                </button>
+              )}
+
+              {authCustomer && (
+                <div className="relative">
+                  <button type="button" onClick={() => setNotificationsOpen((open) => !open)} aria-label="Delivery notifications" className="relative flex h-10 w-10 items-center justify-center rounded-2xl border border-slate-200 bg-white text-lg shadow-xs transition hover:border-teal-300">
+                    🔔
+                    {acceptedOrders.length > 0 && <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-bold text-white">{acceptedOrders.length}</span>}
+                  </button>
+                  {notificationsOpen && <div className="absolute right-0 top-12 z-50 w-80 rounded-2xl border border-slate-200 bg-white p-4 shadow-xl">
+                    <p className="text-sm font-extrabold text-slate-900">Delivery notifications</p>
+                    {acceptedOrders.length === 0 ? <p className="mt-3 text-xs text-slate-500">No accepted trips yet.</p> : acceptedOrders.map((order) => <button key={order.order_id} type="button" onClick={() => { setNotificationsOpen(false); document.getElementById("customer-orders")?.scrollIntoView({ behavior: "smooth" }); }} className="mt-3 block w-full rounded-xl bg-teal-50 p-3 text-left text-xs font-semibold text-teal-800">{order.delivery_person_name} is handling your trip and is {order.deliveryperson_distance_km == null ? "currently nearby" : `${Number(order.deliveryperson_distance_km).toFixed(1)} km away`}. With no traffic, arrival is approximately {order.deliveryperson_eta_minutes ?? (order.deliveryperson_distance_km == null ? "a few" : Math.max(1, Math.ceil(Number(order.deliveryperson_distance_km) / 25 * 60)))} minutes.</button>)}
+                  </div>}
+                </div>
               )}
 
               {/* Cart Drawer Trigger */}
@@ -434,7 +476,14 @@ function App() {
           </div>
         )}
         {authCustomer && (
-          <MyOrders orders={customerOrders} loading={ordersLoading} error={ordersError} />
+          <div id="customer-orders">
+            <MyOrders
+              orders={customerOrders}
+              loading={ordersLoading}
+              error={ordersError}
+              onCancelOrder={handleCancelOrder}
+            />
+          </div>
         )}
       </main>
 
@@ -446,6 +495,8 @@ function App() {
         cartTotal={cartTotal}
         onIncrease={increaseItem}
         onDecrease={decreaseItem}
+        onQuantityChange={updateCartQuantity}
+        onRemove={removeItem}
         onClearCart={clearCart}
         deliveryForm={deliveryForm}
         onDeliveryFormChange={setDeliveryForm}

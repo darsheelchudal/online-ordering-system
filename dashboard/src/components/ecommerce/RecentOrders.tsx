@@ -8,6 +8,7 @@ import {
 } from "../ui/table";
 import Badge from "../ui/badge/Badge";
 import { Link } from "react-router";
+import { BACKEND_API_URL } from "../../config/config";
 
 interface OrderItem {
   order_item_id?: number;
@@ -26,6 +27,8 @@ interface OrderData {
   payment_type: string;
   payment_status: string;
   created_at: string;
+  delivery_person_name?: string | null;
+  delivery_person_phone?: string | null;
   items?: OrderItem[];
 }
 
@@ -34,13 +37,23 @@ export default function RecentOrders() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    fetch("http://localhost:8000/api/orders")
-      .then((res) => res.json())
-      .then((data) => {
+    const loadOrders = async () => {
+      try {
+        const response = await fetch(`${BACKEND_API_URL}/api/orders`, {
+          headers: { Authorization: `Bearer ${localStorage.getItem("token")}` },
+        });
+        if (!response.ok) throw new Error("Failed to load recent orders");
+        const data = await response.json();
         setOrders(Array.isArray(data) ? data.slice(0, 6) : []);
-      })
-      .catch((err) => console.error("Failed to load recent orders:", err))
-      .finally(() => setLoading(false));
+      } catch (err) {
+        console.error("Failed to load recent orders:", err);
+      } finally {
+        setLoading(false);
+      }
+    };
+    void loadOrders();
+    const interval = window.setInterval(() => void loadOrders(), 10000);
+    return () => window.clearInterval(interval);
   }, []);
 
   return (
@@ -79,19 +92,22 @@ export default function RecentOrders() {
               <TableCell isHeader className="py-3 font-medium text-gray-500 text-start text-theme-xs dark:text-gray-400">
                 Status
               </TableCell>
+              <TableCell isHeader className="py-3 font-medium text-gray-500 text-start text-theme-xs dark:text-gray-400">
+                Delivery Person
+              </TableCell>
             </TableRow>
           </TableHeader>
 
           <TableBody className="divide-y divide-gray-100 dark:divide-gray-800">
             {loading ? (
               <TableRow>
-                <td colSpan={4} className="py-4 text-center text-sm text-gray-500">
+                <td colSpan={5} className="py-4 text-center text-sm text-gray-500">
                   Loading orders...
                 </td>
               </TableRow>
             ) : orders.length === 0 ? (
               <TableRow>
-                <td colSpan={4} className="py-4 text-center text-sm text-gray-500">
+                <td colSpan={5} className="py-4 text-center text-sm text-gray-500">
                   No orders recorded yet.
                 </td>
               </TableRow>
@@ -135,6 +151,9 @@ export default function RecentOrders() {
                       <Badge size="sm" color={badgeColor}>
                         {order.status || "Pending"}
                       </Badge>
+                    </TableCell>
+                    <TableCell className="py-3 text-gray-500 text-theme-sm dark:text-gray-400">
+                      {order.delivery_person_name ? <><span className="font-medium text-gray-800 dark:text-white/90">{order.delivery_person_name}</span><span className="block text-xs">{order.delivery_person_phone || "No phone"}</span></> : "Unassigned"}
                     </TableCell>
                   </TableRow>
                 );

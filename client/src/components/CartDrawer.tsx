@@ -24,6 +24,8 @@ interface CartDrawerProps {
   cartTotal: number;
   onIncrease: (product: Product) => void;
   onDecrease: (productId: number) => void;
+  onQuantityChange: (productId: number, quantity: number) => void;
+  onRemove: (productId: number) => void;
   onClearCart: () => void;
   deliveryForm: DeliveryFormState;
   onDeliveryFormChange: (updated: DeliveryFormState) => void;
@@ -42,6 +44,8 @@ export default function CartDrawer({
   cartTotal,
   onIncrease,
   onDecrease,
+  onQuantityChange,
+  onRemove,
   onClearCart,
   deliveryForm,
   onDeliveryFormChange,
@@ -169,7 +173,20 @@ export default function CartDrawer({
                             >
                               -
                             </button>
-                            <span className="px-2 text-xs font-bold text-slate-900">{quantity}</span>
+                            <input
+                              type="number"
+                              min={1}
+                              max={stock}
+                              value={quantity}
+                              onChange={(event) => {
+                                const nextQuantity = Number(event.target.value);
+                                if (Number.isInteger(nextQuantity) && nextQuantity >= 1 && nextQuantity <= stock) {
+                                  onQuantityChange(product.product_id, nextQuantity);
+                                }
+                              }}
+                              className="w-10 border-0 bg-transparent px-1 text-center text-xs font-bold text-slate-900 outline-none"
+                              aria-label={`Quantity for ${product.name}`}
+                            />
                             <button
                               type="button"
                               onClick={() => onIncrease(product)}
@@ -182,6 +199,13 @@ export default function CartDrawer({
                           <span className="text-xs font-bold text-slate-900">
                             Rs. {Number(lineTotal).toFixed(2)}
                           </span>
+                          <button
+                            type="button"
+                            onClick={() => onRemove(product.product_id)}
+                            className="text-[11px] font-semibold text-red-500 hover:text-red-700"
+                          >
+                            Remove
+                          </button>
                         </div>
                       </div>
                     );

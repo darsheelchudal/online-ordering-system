@@ -15,6 +15,7 @@ import type {
     CreateDeliveryPersonDTO,
     DeliveryStatus
 } from "../types/deliveryPerson.types.js";
+import {isValidCoordinate} from "../utils/geo.js";
 
 const getAllDeliveryPersonService = async (): Promise<DeliveryPerson[]> => {
     const deliveryPerson = await getAllDeliveryPerson();
@@ -60,8 +61,11 @@ const updateLocationService = async (id: number, lat: number, lon: number): Prom
         throw new Error("Delivery Person with this ID doesn't exist. ");
     }
 
-    if (!lat || !lon) {
+    if (!Number.isFinite(lat) || !Number.isFinite(lon)) {
         throw new Error("Latitude and Longitude can't be empty. ");
+    }
+    if (!isValidCoordinate(lat, lon)) {
+        throw new Error("Latitude must be between -90 and 90 and longitude between -180 and 180.");
     }
     const deliveryPerson = await updateLocation(id, lat, lon);
     return deliveryPerson;
@@ -80,6 +84,9 @@ const loginDeliveryPersonService = async (data: {email: string; password: string
     const deliveryPerson = await getDeliveryPersonByEmail(data.email.trim().toLowerCase());
     if (!deliveryPerson?.password || !(await bcrypt.compare(data.password, deliveryPerson.password))) {
         throw new Error("Invalid email or password.");
+    }
+    if (deliveryPerson.status?.toLowerCase() === "inactive") {
+        throw new Error("This delivery person account is inactive.");
     }
 
     const token = jwt.sign(

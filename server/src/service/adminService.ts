@@ -71,7 +71,7 @@ const googleLoginAdminService = async (data: { email: string; name?: string }) =
     if (!admin) {
         // Automatically create a new admin if they login with Google
         admin = await createAdmin({
-            name: data.name || data.email.split("@")[0],
+            name: data.name || data.email?.split("@")[0] || "Admin",
             email: data.email,
             password: "" // Empty password for OAuth users
         });
@@ -103,4 +103,4 @@ const getDashboardMetricsService = async () => {
     return await getDashboardMetrics();
 };
 
-export {createAdminService, loginAdminService, googleLoginAdminService, getDashboardMetricsService};
+export {createAdminService, loginAdminService, googleLoginAdminService, getDashboardMetricsService};

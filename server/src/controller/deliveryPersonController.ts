@@ -36,6 +36,15 @@ const createDeliveryPersonController = async (req: Request, res: Response): Prom
     }
 }
 
+    const registerDeliveryPersonController = async (req: Request, res: Response): Promise<void> => {
+        try {
+            const deliveryPerson = await createDeliveryPersonService(req.body);
+            res.status(201).json({message: "Delivery Person registered successfully.", data: deliveryPerson});
+        } catch (err) {
+            res.status(400).json({message: (err as Error).message});
+        }
+    }
+
 const updateDeliveryPersonController = async (req: Request, res: Response): Promise<void> => {
     try {
         const deliveryPerson = await updateDeliveryPersonService(Number(req.params.id), req.body);
@@ -55,6 +64,16 @@ const updateLocationController = async (req: Request, res: Response): Promise<vo
         res.status(500).json({message: (err as Error).message});
     }
 }
+
+const updateOwnLocationController = async (req: Request, res: Response): Promise<void> => {
+    try {
+        const {current_lat, current_lon} = req.body;
+        const deliveryPerson = await updateLocationService((req as any).deliveryPerson.deliveryperson_id, Number(current_lat), Number(current_lon));
+        res.status(200).json({message: "Location updated successfully.", data: deliveryPerson});
+    } catch (err) {
+        res.status(400).json({message: (err as Error).message});
+    }
+};
 
 const deleteDeliveryPersonController = async (req: Request, res: Response): Promise<void> => {
     try {
@@ -78,8 +97,10 @@ export {
     getAllDeliveryPersonController,
     getDeliveryPersonByIdController,
     createDeliveryPersonController,
+        registerDeliveryPersonController,
     updateDeliveryPersonController,
     updateLocationController,
+    updateOwnLocationController,
     deleteDeliveryPersonController,
     loginDeliveryPersonController
 }

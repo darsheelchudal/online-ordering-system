@@ -22,6 +22,9 @@ import UpdateSupplier from "./pages/Custom/Supplier/UpdateSupplier.tsx";
 
 import OrderTable from "./pages/Custom/Orders/OrderTable.tsx";
 import DeliveryHome from "./pages/Custom/DeliveryHome.tsx";
+import DeliveryPersonTable from "./pages/Custom/DeliveryPerson/DeliveryPersonTable.tsx";
+import CreateDeliveryPerson from "./pages/Custom/DeliveryPerson/CreateDeliveryPerson.tsx";
+import UpdateDeliveryPerson from "./pages/Custom/DeliveryPerson/UpdateDeliveryPerson.tsx";
 
 export default function App() {
     return (
@@ -55,6 +58,11 @@ export default function App() {
 
                             {/*Orders*/}
                             <Route path="/orders" element={<OrderTable/>}/>
+
+                            {/*Delivery Persons*/}
+                            <Route path="/delivery-persons" element={<DeliveryPersonTable/>}/>
+                            <Route path="/createDeliveryPerson" element={<CreateDeliveryPerson/>}/>
+                            <Route path="/updateDeliveryPerson/:id" element={<UpdateDeliveryPerson/>}/>
                         </Route>
                     </Route>
 

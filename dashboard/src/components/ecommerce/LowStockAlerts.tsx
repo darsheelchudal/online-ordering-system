@@ -9,7 +9,7 @@ export default function LowStockAlerts() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    fetch("http://localhost:8000/api/product")
+    const loadLowStock = () => fetch("http://localhost:8000/api/product")
       .then((res) => res.json())
       .then((data: ProductType[]) => {
         const filtered = data.filter(
@@ -19,6 +19,9 @@ export default function LowStockAlerts() {
       })
       .catch((err) => console.error("Failed to load low stock items:", err))
       .finally(() => setLoading(false));
+    void loadLowStock();
+    const interval = window.setInterval(() => void loadLowStock(), 15000);
+    return () => window.clearInterval(interval);
   }, []);
 
   return (

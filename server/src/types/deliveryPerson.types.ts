@@ -5,7 +5,7 @@ export interface DeliveryPerson {
     name: string;
     phone: string;
     email?: string;
-    password?: string;
+    vehicle_type?: string;
     current_lat?: number;
     current_lon?: number;
     status: string;
@@ -20,10 +20,13 @@ export interface CreateDeliveryPersonDTO {
     phone: string;
     email?: string;
     password?: string;
+    vehicle_type?: string;
 }
 
 export interface UpdateDeliveryPersonDTO {
     name?: string,
     phone?: string;
+    email?: string;
+    vehicle_type?: string;
     status?: string;
 }

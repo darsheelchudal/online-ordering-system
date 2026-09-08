@@ -1,34 +1,6 @@
-import { useState } from "react";
 import { Link } from "react-router";
-import { toast } from "react-hot-toast";
 
 export default function QuickActions() {
-  const [seeding, setSeeding] = useState(false);
-
-  const handleSeedDatabase = async () => {
-    if (seeding) return;
-    setSeeding(true);
-    try {
-      const res = await fetch("http://localhost:8000/api/admin/seed", {
-        method: "POST",
-      });
-      const data = await res.json();
-
-      if (res.ok) {
-        toast.success(data.message || "Database seeded with sample product data!");
-        setTimeout(() => {
-          window.location.reload();
-        }, 1000);
-      } else {
-        toast.error(data.message || "Seeding failed.");
-      }
-    } catch (err) {
-      toast.error("Network error during database seed.");
-    } finally {
-      setSeeding(false);
-    }
-  };
-
   return (
     <div className="rounded-2xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-white/[0.03]">
       <div className="mb-4">
@@ -69,17 +41,6 @@ export default function QuickActions() {
           </span>
         </Link>
 
-        <button
-          type="button"
-          onClick={handleSeedDatabase}
-          disabled={seeding}
-          className="flex flex-col items-center justify-center rounded-xl border border-teal-200 bg-teal-50 p-4 text-center hover:bg-teal-100 transition group disabled:opacity-50"
-        >
-          <span className="text-2xl mb-1 group-hover:scale-110 transition">🌱</span>
-          <span className="text-xs font-bold text-teal-800">
-            {seeding ? "Seeding..." : "Seed Product Data"}
-          </span>
-        </button>
       </div>
     </div>
   );

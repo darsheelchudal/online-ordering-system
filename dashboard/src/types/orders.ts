@@ -11,7 +11,7 @@ export interface OrderType {
     order_id: number;
     customer_id: number;
     admin_id?: number | null;
-    deliveryPerson_id?: number | null;
+    deliveryperson_id?: number | null;
     order_date?: string;
     total_amount: number;
     status: string;
@@ -27,6 +27,8 @@ export interface OrderType {
     customer_phone?: string;
     delivery_person_name?: string;
     delivery_person_phone?: string;
+    deliveryperson_current_lat?: number | null;
+    deliveryperson_current_lon?: number | null;
     items: OrderItemType[];
 }
 
@@ -34,7 +36,12 @@ export interface DeliveryPersonType {
     deliveryperson_id: number;
     name: string;
     phone: string;
+    email?: string;
+    vehicle_type?: string;
     status: string;
-    current_lat?: number;
-    current_lon?: number;
+    current_lat?: number | null;
+    current_lon?: number | null;
+    updated_at?: string;
+    distance_km?: number | null;
+    eta_minutes?: number | null;
 }

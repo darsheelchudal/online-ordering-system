@@ -11,7 +11,7 @@ interface MetricsData {
   totalOrders: number;
   totalProducts: number;
   totalCategories: number;
-  totalRevenue: number;
+  moneyToCollect: number;
   lowStockProducts: number;
 }
 
@@ -20,13 +20,14 @@ export default function EcommerceMetrics() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    fetch("http://localhost:8000/api/admin/metrics")
+    const loadMetrics = () => fetch("http://localhost:8000/api/admin/metrics")
       .then((res) => res.json())
-      .then((data) => {
-        setMetrics(data);
-      })
+      .then((data) => setMetrics(data))
       .catch((err) => console.error("Failed to load metrics:", err))
       .finally(() => setLoading(false));
+    void loadMetrics();
+    const interval = window.setInterval(() => void loadMetrics(), 10000);
+    return () => window.clearInterval(interval);
   }, []);
 
   return (
@@ -92,7 +93,7 @@ export default function EcommerceMetrics() {
         </div>
       </div>
 
-      {/* Revenue Card */}
+      {/* Outstanding collection card */}
       <div className="rounded-2xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-white/[0.03] md:p-6">
         <div className="flex items-center justify-center w-12 h-12 bg-emerald-50 rounded-xl dark:bg-emerald-900/30">
           <span className="text-xl font-bold text-emerald-600 dark:text-emerald-400">Rs</span>
@@ -100,15 +101,15 @@ export default function EcommerceMetrics() {
         <div className="flex items-end justify-between mt-5">
           <div>
             <span className="text-sm text-gray-500 dark:text-gray-400">
-              Total Revenue
+              Money to Collect
             </span>
             <h4 className="mt-2 font-bold text-emerald-700 text-title-sm dark:text-emerald-400">
-              {loading ? "..." : `Rs. ${(metrics?.totalRevenue ?? 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`}
+              {loading ? "..." : `Rs. ${(metrics?.moneyToCollect ?? 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`}
             </h4>
           </div>
           <Badge color="success">
             <ArrowUpIcon />
-            Sales
+            Unpaid orders
           </Badge>
         </div>
       </div>

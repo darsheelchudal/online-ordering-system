@@ -23,3 +23,11 @@ export const getCustomerOrders = (token: string) =>
       Authorization: `Bearer ${token}`,
     },
   });
+
+export const cancelCustomerOrder = (orderId: number, token: string) =>
+  apiRequest<{ message: string; data: CustomerOrder }>(`/orders/${orderId}/cancel`, {
+    method: "PATCH",
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  });
