@@ -11,6 +11,7 @@ import {getSupplierById} from "../repository/supplierRepository.js";
 
 import type {CreateProductDTO, Product, UpdateProductDTO} from "../types/product.types.js";
 import {deleteFile} from "../utils/file.js";
+import {getSimilarProducts} from "../utils/recommendation.js";
 
 
 const getAllProductService = async (): Promise<Product[]> => {
@@ -21,6 +22,11 @@ const getAllProductService = async (): Promise<Product[]> => {
 const getProductByIdService = async (id: number): Promise<Product | null> => {
     const result = await getProductById(id);
     return result;
+};
+
+const getRecommendedProductsService = async (query: string): Promise<Product[]> => {
+    const products = await getAllProduct();
+    return getSimilarProducts(query, products);
 };
 
 const createProductService = async (data: CreateProductDTO): Promise<Product> => {
@@ -60,4 +66,11 @@ const deleteProductService = async (id: number): Promise<Product | null> => {
     return result;
 }
 
-export {getAllProductService, getProductByIdService, createProductService, updateProductService, deleteProductService}
+export {
+    getAllProductService,
+    getProductByIdService,
+    getRecommendedProductsService,
+    createProductService,
+    updateProductService,
+    deleteProductService,
+}

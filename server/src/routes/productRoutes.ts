@@ -1,6 +1,7 @@
 import {
     getAllProductController,
     getProductByIdController,
+    getRecommendedProductsController,
     createProductController,
     updateProductController,
     deleteProductController
@@ -11,6 +12,7 @@ import {upload} from "../middleware/upload.js";
 const router: Router = express.Router();
 
 router.get("/", getAllProductController);
+router.get("/recommendations", getRecommendedProductsController);
 router.get("/:id", getProductByIdController)
 router.post("/", upload.single("image_url"), createProductController);
 router.patch("/:id", upload.single("image_url"), updateProductController);

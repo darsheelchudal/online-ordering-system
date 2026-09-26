@@ -1,10 +1,10 @@
-import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import CategoryList from "./pages/CategoryList";
 import ProductList from "./pages/ProductList";
 import CartDrawer from "./components/CartDrawer";
 import { getCategories } from "./services/categoryService";
 import { cancelCustomerOrder, createOrder, getCustomerOrders } from "./services/orderService";
-import { getProducts } from "./services/productService";
+import { getProducts, getRecommendedProducts } from "./services/productService";
 import { useCart } from "./context/CartContext";
 import { useCustomerSession } from "./hooks/useCustomerSession";
 import type { CustomerAuthFormValues } from "./types/auth";
@@ -40,12 +40,34 @@ const initialDeliveryForm: DeliveryFormState = {
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const PHONE_REGEX = /^[0-9+\-\s()]{7,15}$/;
+const SEARCH_STORAGE_KEY = "ordering-client-search";
+const RECOMMENDATION_QUERY_STORAGE_KEY = "ordering-client-recommendation-query";
 
 function App() {
   const [categories, setCategories] = useState<Category[]>([]);
   const [products, setProducts] = useState<Product[]>([]);
+  const [recommendedProducts, setRecommendedProducts] = useState<Product[]>([]);
+  const [recommendationLoading, setRecommendationLoading] = useState(false);
+  const [recommendationError, setRecommendationError] = useState<string | null>(null);
+  const recommendationRequestRef = useRef(0);
   const [selectedCategoryId, setSelectedCategoryId] = useState<number | "all">("all");
-  const [searchQuery, setSearchQuery] = useState("");
+  const [showRecommendations, setShowRecommendations] = useState(false);
+  const [searchQuery, setSearchQuery] = useState(() => {
+    if (typeof window === "undefined") {
+      return "";
+    }
+
+    return window.localStorage.getItem(SEARCH_STORAGE_KEY) ?? "";
+  });
+  const [recommendationQuery, setRecommendationQuery] = useState(() => {
+    if (typeof window === "undefined") {
+      return "";
+    }
+
+    return window.localStorage.getItem(RECOMMENDATION_QUERY_STORAGE_KEY)
+      ?? window.localStorage.getItem(SEARCH_STORAGE_KEY)
+      ?? "";
+  });
   const { cart, setItemQuantity, clearCart } = useCart();
 
   const [loadingCatalog, setLoadingCatalog] = useState(true);
@@ -86,8 +108,63 @@ function App() {
     }
   };
 
+  const handleInvalidCustomerSession = (error: unknown) => {
+    if ((error as { status?: number }).status !== 401) {
+      return false;
+    }
+
+    logout();
+    setCustomerOrders([]);
+    setOrdersError("Your session has expired. Please sign in again.");
+    setIsAuthModalOpen(true);
+    return true;
+  };
+
+  const loadRecommendations = (query: string) => {
+    const requestId = recommendationRequestRef.current + 1;
+    recommendationRequestRef.current = requestId;
+    setRecommendationLoading(true);
+    setRecommendationError(null);
+    setRecommendedProducts([]);
+
+    void getRecommendedProducts(query)
+      .then((recommendations) => {
+        if (recommendationRequestRef.current === requestId) {
+          setRecommendedProducts(recommendations);
+        }
+      })
+      .catch(() => {
+        if (recommendationRequestRef.current === requestId) {
+          setRecommendedProducts([]);
+          setRecommendationError("We could not load similar products. Please try again.");
+        }
+      })
+      .finally(() => {
+        if (recommendationRequestRef.current === requestId) {
+          setRecommendationLoading(false);
+        }
+      });
+  };
+
   useEffect(() => {
     fetchCatalogData();
+  }, []);
+
+  useEffect(() => {
+    const query = searchQuery.trim();
+    if (query) {
+      window.localStorage.setItem(SEARCH_STORAGE_KEY, query);
+    } else {
+      window.localStorage.removeItem(SEARCH_STORAGE_KEY);
+    }
+
+  }, [searchQuery]);
+
+  useEffect(() => {
+    const query = recommendationQuery.trim();
+    if (query) {
+      loadRecommendations(query);
+    }
   }, []);
 
   useEffect(() => {
@@ -100,7 +177,11 @@ function App() {
     setOrdersError(null);
     const loadOrders = () => getCustomerOrders(authToken)
       .then(setCustomerOrders)
-      .catch((error) => setOrdersError((error as Error).message))
+      .catch((error) => {
+        if (!handleInvalidCustomerSession(error)) {
+          setOrdersError((error as Error).message);
+        }
+      })
       .finally(() => setOrdersLoading(false));
     void loadOrders();
     const interval = window.setInterval(() => void loadOrders(), 15000);
@@ -272,7 +353,9 @@ function App() {
       // Refetch catalog to show updated stock levels!
       fetchCatalogData();
     } catch (error) {
-      setOrderError((error as Error).message);
+      if (!handleInvalidCustomerSession(error)) {
+        setOrderError((error as Error).message);
+      }
     } finally {
       setOrderLoading(false);
     }
@@ -280,10 +363,46 @@ function App() {
 
   const handleCancelOrder = async (orderId: number) => {
     if (!authToken) return;
-    const response = await cancelCustomerOrder(orderId, authToken);
-    setCustomerOrders((orders) => orders.map((order) =>
-      order.order_id === orderId ? {...order, status: response.data.status} : order
-    ));
+    try {
+      const response = await cancelCustomerOrder(orderId, authToken);
+      setCustomerOrders((orders) => orders.map((order) =>
+        order.order_id === orderId ? {...order, status: response.data.status} : order
+      ));
+    } catch (error) {
+      if (!handleInvalidCustomerSession(error)) {
+        setOrdersError((error as Error).message);
+      }
+    }
+  };
+
+  const handleHomeClick = () => {
+    const query = searchQuery.trim() || recommendationQuery.trim();
+    setSearchQuery("");
+    setSelectedCategoryId("all");
+    setShowRecommendations(true);
+
+    if (query) {
+      setRecommendationQuery(query);
+      window.localStorage.setItem(RECOMMENDATION_QUERY_STORAGE_KEY, query);
+      loadRecommendations(query);
+    }
+
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  const handleRecommendClick = () => {
+    const query = searchQuery.trim() || recommendationQuery.trim();
+    if (!query) {
+      return;
+    }
+
+    setSearchQuery("");
+    setSelectedCategoryId("all");
+    setRecommendationQuery(query);
+    window.localStorage.setItem(RECOMMENDATION_QUERY_STORAGE_KEY, query);
+    setShowRecommendations(true);
+    loadRecommendations(query);
+    window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
   return (
@@ -293,7 +412,12 @@ function App() {
         <div className="mx-auto max-w-7xl px-4 py-3 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between gap-4">
             {/* Logo */}
-            <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={handleHomeClick}
+              aria-label="Go to QuickOrder home"
+              className="flex items-center gap-3 text-left"
+            >
               <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-tr from-teal-600 to-emerald-400 text-white font-black text-xl shadow-lg shadow-teal-500/20">
                 ⚡
               </div>
@@ -302,13 +426,13 @@ function App() {
                   QuickOrder<span className="text-teal-600">.</span>
                 </span>
                 <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                  Gourmet Delivery
+                  Gadget Delivery
                 </span>
               </div>
-            </div>
+            </button>
 
             {/* Quick Search Bar */}
-            <div className="hidden md:flex flex-1 max-w-md items-center">
+            <div className="hidden md:flex flex-1 max-w-xl items-center gap-2">
               <div className="relative w-full">
                 <span className="absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400">
                   🔍
@@ -316,19 +440,31 @@ function App() {
                 <input
                   type="text"
                   value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
+                  onChange={(e) => {
+                    const nextQuery = e.target.value;
+                    setSearchQuery(nextQuery);
+                    setShowRecommendations(!nextQuery.trim());
+                  }}
                   placeholder="Search electronics, fashion, home, fitness, gadgets..."
                   className="w-full rounded-2xl border border-slate-200 bg-slate-50/80 py-2 pl-9 pr-4 text-xs outline-none transition focus:border-teal-500 focus:bg-white focus:ring-2 focus:ring-teal-500/20"
                 />
                 {searchQuery && (
                   <button
-                    onClick={() => setSearchQuery("")}
+                    onClick={handleHomeClick}
                     className="absolute inset-y-0 right-0 flex items-center pr-3 text-xs text-slate-400 hover:text-slate-600"
                   >
                     ✕
                   </button>
                 )}
               </div>
+              <button
+                type="button"
+                onClick={handleRecommendClick}
+                disabled={recommendationLoading || !(searchQuery.trim() || recommendationQuery.trim())}
+                className="shrink-0 rounded-2xl bg-teal-600 px-3 py-2 text-[11px] font-bold text-white shadow-sm transition hover:bg-teal-500 disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                {recommendationLoading ? "Finding..." : "Recommend me similar product"}
+              </button>
             </div>
 
             {/* User Account & Cart Buttons */}
@@ -400,14 +536,25 @@ function App() {
           </div>
 
           {/* Mobile Search Bar */}
-          <div className="mt-3 md:hidden">
+          <div className="mt-3 flex gap-2 md:hidden">
             <input
               type="text"
               value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search electronics, fashion, home, fitness..."
-              className="w-full rounded-2xl border border-slate-200 bg-slate-50 py-2 px-3 text-xs outline-none focus:border-teal-500"
+              onChange={(e) => {
+                setSearchQuery(e.target.value);
+                setShowRecommendations(false);
+              }}
+              placeholder="Search laptops, phones, tablets, audio..."
+              className="min-w-0 flex-1 rounded-2xl border border-slate-200 bg-slate-50 py-2 px-3 text-xs outline-none focus:border-teal-500"
             />
+            <button
+              type="button"
+              onClick={handleRecommendClick}
+              disabled={recommendationLoading || !(searchQuery.trim() || recommendationQuery.trim())}
+              className="shrink-0 rounded-2xl bg-teal-600 px-3 py-2 text-[11px] font-bold text-white disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              {recommendationLoading ? "Finding..." : "Recommend"}
+            </button>
           </div>
         </div>
       </header>
@@ -460,6 +607,46 @@ function App() {
         {/* Main Catalog View */}
         {!loadingCatalog && !catalogError && (
           <div className="space-y-6">
+            {showRecommendations && recommendationQuery && (
+              <section className="space-y-4" aria-labelledby="recommended-products-heading">
+                <div className="flex flex-wrap items-end justify-between gap-3">
+                  <div>
+                    <p className="text-xs font-bold uppercase tracking-widest text-teal-700">
+                      Since you searched for &quot;{recommendationQuery}&quot;
+                    </p>
+                    <h2 id="recommended-products-heading" className="mt-1 text-xl font-extrabold text-slate-900 font-heading">
+                      Here are related products recommended for you
+                    </h2>
+                  </div>
+                  <span className="text-xs font-semibold text-slate-500">Cosine similarity matches</span>
+                </div>
+                {recommendationLoading && (
+                  <div className="rounded-2xl border border-teal-100 bg-teal-50 p-4 text-sm font-semibold text-teal-700">
+                    Finding products similar to &quot;{recommendationQuery}&quot;...
+                  </div>
+                )}
+                {recommendationError && !recommendationLoading && (
+                  <div className="rounded-2xl border border-red-100 bg-red-50 p-4 text-sm font-semibold text-red-600">
+                    {recommendationError}
+                  </div>
+                )}
+                {!recommendationLoading && !recommendationError && recommendedProducts.length === 0 && (
+                  <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4 text-sm font-semibold text-slate-600">
+                    No similar products were found for this search.
+                  </div>
+                )}
+                {!recommendationLoading && !recommendationError && recommendedProducts.length > 0 && (
+                  <ProductList
+                    products={recommendedProducts}
+                    cart={cart}
+                    categoryNameById={categoryNameById}
+                    onIncrease={increaseItem}
+                    onDecrease={decreaseItem}
+                  />
+                )}
+              </section>
+            )}
+
             <CategoryList
               categories={categories}
               selectedCategoryId={selectedCategoryId}

@@ -115,22 +115,112 @@ export async function runSeed() {
             INSERT INTO supplier (name, email, phone, address)
             VALUES 
                 ('Global Tech Logistics', 'suppliers@globaltech.com', '+1-800-555-9000', '500 Innovation Way, Silicon Park'),
-                ('Lifestyle & Fashion Co.', 'orders@lifestyleco.com', '+1-800-555-9022', '120 Fashion Blvd, Metro City')
+                ('Lifestyle & Fashion Co.', 'orders@lifestyleco.com', '+1-800-555-9022', '120 Fashion Blvd, Metro City'),
+                ('Gadget Hub Distributors', 'orders@gadgethub.com', '+1-800-555-9044', '88 Circuit Avenue, Silicon Park')
             ON CONFLICT DO NOTHING
             RETURNING supplier_id;
         `);
 
-        // 3. Insert Product Categories
+        // 3. Insert the gadget catalog used by the customer app and dashboard
         await client.query(`
             INSERT INTO category (name, description, image_url)
-            VALUES 
-                ('Electronics & Gadgets', 'Headphones, smartwatches, mechanical keyboards, and tech gear', 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=600&auto=format&fit=crop'),
-                ('Fashion & Apparel', 'Premium streetwear, leather accessories, and footwear', 'https://images.unsplash.com/photo-1523381210434-271e8be1f52b?w=600&auto=format&fit=crop'),
-                ('Home & Living', 'Smart desk lamps, ergonomic furniture, and home decor', 'https://images.unsplash.com/photo-1507473885765-e6ed057f782c?w=600&auto=format&fit=crop'),
-                ('Beauty & Personal Care', 'Organic skincare sets, botanical oils, and wellness items', 'https://images.unsplash.com/photo-1556228720-195a672e8a03?w=600&auto=format&fit=crop'),
-                ('Sports & Fitness', 'Running shoes, insulated tumblers, and fitness equipment', 'https://images.unsplash.com/photo-1584735935682-2f2b69dff9d2?w=600&auto=format&fit=crop')
-            ON CONFLICT DO NOTHING;
+            SELECT name, description, image_url
+            FROM (VALUES
+                ('Smartphones', 'Latest smartphones, camera phones, and everyday mobile devices', 'https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=600&auto=format&fit=crop'),
+                ('Laptops', 'Ultrabooks, gaming laptops, and productive machines for work and study', 'https://images.unsplash.com/photo-1496181133206-80ce9b88a853?w=600&auto=format&fit=crop'),
+                ('Tablets', 'Portable tablets and e-readers for entertainment, creativity, and work', 'https://images.unsplash.com/photo-1544244015-0df4b3ffc6b0?w=600&auto=format&fit=crop'),
+                ('Audio', 'Wireless earbuds, headphones, speakers, and microphones', 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=600&auto=format&fit=crop'),
+                ('Wearables', 'Smartwatches, fitness trackers, and connected accessories', 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=600&auto=format&fit=crop'),
+                ('Accessories', 'Chargers, cases, keyboards, mice, hubs, and other tech essentials', 'https://images.unsplash.com/photo-1625842268584-8f3296236761?w=600&auto=format&fit=crop')
+            ) AS gadget_categories(name, description, image_url)
+            WHERE NOT EXISTS (
+                SELECT 1 FROM category existing WHERE existing.name = gadget_categories.name
+            );
         `);
+
+        // Remove legacy food or general-merchandise data so the catalog stays gadget-only.
+        await client.query(`
+            DELETE FROM product
+            WHERE category_id IS NULL
+               OR category_id NOT IN (
+                    SELECT category_id
+                    FROM category
+                    WHERE name IN ('Smartphones', 'Laptops', 'Tablets', 'Audio', 'Wearables', 'Accessories')
+               );
+
+            DELETE FROM category
+            WHERE name NOT IN ('Smartphones', 'Laptops', 'Tablets', 'Audio', 'Wearables', 'Accessories');
+        `);
+
+        await client.query(`
+            INSERT INTO product (name, price, stockquantity, description, category_id, supplier_id, image_url)
+            SELECT catalog.name, catalog.price::numeric, catalog.stockquantity::integer, catalog.description,
+                   category.category_id, supplier.supplier_id, catalog.image_url
+            FROM (VALUES
+                ('Nova X Pro Smartphone', 899.99, 24, '6.7-inch OLED smartphone with 256GB storage, 50MP camera, and fast charging', 'Smartphones', 'https://images.unsplash.com/photo-1598327105666-5b89351aff97?w=600&auto=format&fit=crop'),
+                ('Pixel Max 5G', 699.99, 30, 'Reliable 5G phone with an adaptive display, dual cameras, and all-day battery', 'Smartphones', 'https://images.unsplash.com/photo-1592899677977-9c10ca588bbd?w=600&auto=format&fit=crop'),
+                ('Galaxy Ultra Note', 1199.99, 15, 'Premium 5G smartphone with a high-resolution camera and 512GB storage', 'Smartphones', 'https://images.unsplash.com/photo-1610945415295-d9bbf067e59c?w=600&auto=format&fit=crop'),
+                ('AeroBook 14 Laptop', 1099.99, 18, 'Lightweight 14-inch laptop with 16GB RAM, 512GB SSD, and a backlit keyboard', 'Laptops', 'https://images.unsplash.com/photo-1496181133206-80ce9b88a853?w=600&auto=format&fit=crop'),
+                ('Titan Gaming Laptop', 1799.99, 10, 'High-performance gaming laptop with a dedicated graphics card and 165Hz display', 'Laptops', 'https://images.unsplash.com/photo-1603302576837-37561b2e2302?w=600&auto=format&fit=crop'),
+                ('WorkMate 15 Laptop', 749.99, 22, 'Dependable 15-inch laptop for office work, study, and everyday browsing', 'Laptops', 'https://images.unsplash.com/photo-1531297484001-80022131f5a1?w=600&auto=format&fit=crop'),
+                ('Canvas Tab 11', 449.99, 20, '11-inch tablet with a bright display, stereo speakers, and 128GB storage', 'Tablets', 'https://images.unsplash.com/photo-1544244015-0df4b3ffc6b0?w=600&auto=format&fit=crop'),
+                ('Reader Lite E-Reader', 159.99, 35, 'Glare-free 6-inch e-reader with adjustable warm light and weeks of battery life', 'Tablets', 'https://images.unsplash.com/photo-1592496001020-d31bd830651f?w=600&auto=format&fit=crop'),
+                ('Studio Wireless Headphones', 249.99, 26, 'Over-ear noise-cancelling headphones with 30-hour battery life', 'Audio', 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=600&auto=format&fit=crop'),
+                ('AirBeat Pro Earbuds', 129.99, 42, 'True wireless earbuds with active noise cancellation and a compact charging case', 'Audio', 'https://images.unsplash.com/photo-1606220945770-b5b6c2c55bf1?w=600&auto=format&fit=crop'),
+                ('RoomFill Bluetooth Speaker', 89.99, 28, 'Portable waterproof speaker with rich sound and 12-hour playback', 'Audio', 'https://images.unsplash.com/photo-1608043152269-423dbba4e7e1?w=600&auto=format&fit=crop'),
+                ('Pulse Smartwatch', 299.99, 18, 'Smartwatch with health tracking, GPS, notifications, and a two-day battery', 'Wearables', 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=600&auto=format&fit=crop'),
+                ('FitTrack Band', 79.99, 45, 'Slim fitness band with heart-rate, sleep, and activity tracking', 'Wearables', 'https://images.unsplash.com/photo-1557935728-e6d1eaabe558?w=600&auto=format&fit=crop'),
+                ('65W GaN Fast Charger', 49.99, 60, 'Compact USB-C charger for phones, tablets, and compatible laptops', 'Accessories', 'https://images.unsplash.com/photo-1583863788434-e58a36330cf0?w=600&auto=format&fit=crop'),
+                ('Ergo Mechanical Keyboard', 119.99, 25, 'Hot-swappable mechanical keyboard with RGB lighting and a compact layout', 'Accessories', 'https://images.unsplash.com/photo-1587829741301-dc798b83add3?w=600&auto=format&fit=crop'),
+                ('Precision Wireless Mouse', 59.99, 40, 'Ergonomic wireless mouse with silent clicks and adjustable tracking', 'Accessories', 'https://images.unsplash.com/photo-1527814050087-3793815479db?w=600&auto=format&fit=crop'),
+                ('Multi-Port USB-C Hub', 69.99, 32, 'Seven-in-one hub with HDMI, USB, SD card, and pass-through charging', 'Accessories', 'https://images.unsplash.com/photo-1625842268584-8f3296236761?w=600&auto=format&fit=crop')
+            ) AS catalog(name, price, stockquantity, description, category_name, image_url)
+            JOIN category ON category.name = catalog.category_name
+            JOIN supplier ON supplier.name = 'Gadget Hub Distributors'
+            WHERE NOT EXISTS (
+                SELECT 1 FROM product existing WHERE existing.name = catalog.name
+            );
+        `);
+
+        // Add a broad, deterministic catalog so recommendations have enough gadget data to compare.
+        const generatedGadgetTemplates = [
+            {category: "Smartphones", family: "Smartphone", brands: ["Nova", "Pixel", "Galaxy", "OnePlus", "Zenith"], basePrice: 399, image: "https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=600&auto=format&fit=crop"},
+            {category: "Laptops", family: "Laptop", brands: ["AeroBook", "Titan", "WorkMate", "ThinkPro", "ZenBook"], basePrice: 699, image: "https://images.unsplash.com/photo-1496181133206-80ce9b88a853?w=600&auto=format&fit=crop"},
+            {category: "Tablets", family: "Tablet", brands: ["Canvas", "Reader", "Galaxy Tab", "Slate", "ViewPad"], basePrice: 159, image: "https://images.unsplash.com/photo-1544244015-0df4b3ffc6b0?w=600&auto=format&fit=crop"},
+            {category: "Audio", family: "Audio", brands: ["Studio", "AirBeat", "RoomFill", "Sonic", "Wave"], basePrice: 49, image: "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=600&auto=format&fit=crop"},
+            {category: "Wearables", family: "Wearable", brands: ["Pulse", "FitTrack", "Active", "HealthSync", "Motion"], basePrice: 59, image: "https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=600&auto=format&fit=crop"},
+            {category: "Accessories", family: "Accessory", brands: ["ChargePro", "Ergo", "Precision", "Connect", "Shield"], basePrice: 19, image: "https://images.unsplash.com/photo-1625842268584-8f3296236761?w=600&auto=format&fit=crop"},
+        ];
+        const generatedProductValues: Array<string | number> = [];
+        const generatedProductPlaceholders: string[] = [];
+
+        generatedGadgetTemplates.forEach((template, categoryIndex) => {
+            Array.from({length: 40}, (_, productIndex) => {
+                const brand = template.brands[productIndex % template.brands.length];
+                const generation = Math.floor(productIndex / template.brands.length) + 1;
+                const name = `${brand} ${template.family} ${generation}`;
+                const price = Number((template.basePrice + (productIndex % 8) * (template.basePrice * 0.12) + categoryIndex * 7).toFixed(2));
+                const stock = 12 + ((productIndex * 7 + categoryIndex) % 55);
+                const description = `${template.category} gadget with reliable performance, modern design, and dependable everyday battery life`;
+                const offset = generatedProductValues.length;
+
+                generatedProductValues.push(name, price, stock, description, template.category, template.image);
+                generatedProductPlaceholders.push(`($${offset + 1}, $${offset + 2}, $${offset + 3}, $${offset + 4}, $${offset + 5}, $${offset + 6})`);
+            });
+        });
+
+        await client.query(`
+            INSERT INTO product (name, price, stockquantity, description, category_id, supplier_id, image_url)
+            SELECT catalog.name, catalog.price::numeric, catalog.stockquantity::integer, catalog.description,
+                   category.category_id, supplier.supplier_id, catalog.image_url
+            FROM (VALUES ${generatedProductPlaceholders.join(",")})
+                AS catalog(name, price, stockquantity, description, category_name, image_url)
+            JOIN category ON category.name = catalog.category_name
+            JOIN supplier ON supplier.name = 'Gadget Hub Distributors'
+            WHERE NOT EXISTS (
+                SELECT 1 FROM product existing WHERE existing.name = catalog.name
+            );
+        `, generatedProductValues);
 
         // 4. Insert Delivery Persons
         const deliveryHash = await bcrypt.hash("delivery123", 10);
@@ -195,7 +285,7 @@ export async function runSeed() {
 
         await client.query("COMMIT");
         console.log("Product-oriented database seeded successfully!");
-        return { success: true, message: "Database seeded successfully with product categories (Electronics, Fashion, Home, Beauty, Fitness)." };
+        return { success: true, message: "Database seeded successfully with gadget categories and products." };
     } catch (error) {
         await client.query("ROLLBACK");
         console.error("Seeding failed:", error);

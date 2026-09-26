@@ -17,7 +17,9 @@ const parseResponse = async <T>(response: Response): Promise<T> => {
   if (!response.ok) {
     const maybeError = data as { message?: string; error?: string };
     const message = maybeError.message ?? maybeError.error ?? `Request failed with ${response.status}`;
-    throw new Error(message);
+    const requestError = new Error(message) as Error & { status: number };
+    requestError.status = response.status;
+    throw requestError;
   }
 
   return data;
